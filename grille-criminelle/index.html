@@ -257,6 +257,9 @@ footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 1
 #home .hrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 #home .hrow .btn { justify-content: center; padding: 0 6px; font-size: 14px; }
 #modes button.on { outline: 2px solid var(--gold); outline-offset: -2px; }
+.pkl { text-align: left; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.pkl small { font-size: 11px; }
+.seg.sz button { min-height: 40px; }
 
 </style>
 </head>
@@ -348,12 +351,31 @@ function makeRng(seed) {
 //   arc  = nombre de déductions croisées (relations entre deux personnes)
 //   hall = déductions par groupes (k personnes / k lignes)
 //   pre  = personnes trouvables sans aucune déduction croisée (doit rester bas)
+// Niveau = précision des indices (la taille de la grille se choisit à part, parmi `sizes`).
+//   steps / maxSteps : déductions (au-delà de la simple lecture) demandées par case de côté,
+//     minimum et maximum : un niveau facile reste facile même sur une grande grille ;
+//   subtle : remplace les indices directs par des indices moins directs (Difficile, Expert).
 const DIFFS = {
-  facile:    { key: 'facile',    label: 'Facile',    n: 6, rooms: [5, 6], blocks: [5, 7],  level: 1, maxRel: 1, maxChain: 2, rules: [0.4, 0.2],  cat: { direct: 2.5, medium: 3.5, rel: 0.6 }, removeOrder: ['rel', 'medium', 'direct'], target: { steps: 8, pre: 1, hall: 0 } },
-  moyen:     { key: 'moyen',     label: 'Moyen',     n: 7, rooms: [6, 7], blocks: [6, 9],  level: 2, maxRel: 2, maxChain: 3, rules: [0.55, 0.3], cat: { direct: 1.4, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], target: { steps: 14, pre: 0, hall: 0 } },
-  difficile: { key: 'difficile', label: 'Difficile', n: 8, rooms: [6, 8], blocks: [7, 11], level: 2, maxRel: 2, maxChain: 3, tries: 8, rules: [0.6, 0.35], cat: { direct: 1, medium: 4, rel: 0.8 },     removeOrder: ['rel', 'direct', 'medium'], target: { steps: 20, pre: 0, hall: 1 } },
-  expert:    { key: 'expert',    label: 'Expert',    n: 9, rooms: [7, 9], blocks: [9, 13], level: 2, maxRel: 2, maxChain: 3, tries: 4, rules: [0.65, 0.4], cat: { direct: 0.8, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], target: { steps: 26, pre: 0, hall: 1 } }
+  facile:    { key: 'facile',    label: 'Facile',    sizes: [6, 7, 8, 9], level: 1, maxRel: 1, maxChain: 2, rules: [0.4, 0.2],  cat: { direct: 2.5, medium: 3.5, rel: 0.6 }, removeOrder: ['rel', 'medium', 'direct'], steps: 1.34, maxSteps: 2.0, pre: 1, hall: 0, subtle: false },
+  moyen:     { key: 'moyen',     label: 'Moyen',     sizes: [7, 8, 9],    level: 2, maxRel: 2, maxChain: 3, rules: [0.55, 0.3], cat: { direct: 1.4, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], steps: 2.0, maxSteps: 2.6, pre: 0, hall: 0, subtle: false },
+  difficile: { key: 'difficile', label: 'Difficile', sizes: [8, 9],       level: 2, maxRel: 2, maxChain: 3, rules: [0.6, 0.35], cat: { direct: 1, medium: 4, rel: 0.8 },     removeOrder: ['rel', 'direct', 'medium'], steps: 2.5, maxSteps: 3.2, pre: 0, hall: 1, subtle: true },
+  expert:    { key: 'expert',    label: 'Expert',    sizes: [9],          level: 2, maxRel: 2, maxChain: 3, rules: [0.65, 0.4], cat: { direct: 0.8, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], steps: 2.89, maxSteps: 99, pre: 0, hall: 1, subtle: true }
 };
+// Taille de la grille : nombre de pièces, d'objets bloquants, et d'essais de génération (temps de calcul)
+const SIZES = {
+  6: { rooms: [5, 6], blocks: [5, 7],  tries: 22 },
+  7: { rooms: [6, 7], blocks: [6, 9],  tries: 16 },
+  8: { rooms: [6, 8], blocks: [7, 11], tries: 8 },
+  9: { rooms: [7, 9], blocks: [9, 13], tries: 5 }
+};
+// Réglages d'une partie : niveau + taille
+function diffConfig(diffKey, n) {
+  const L = DIFFS[diffKey];
+  if (!L.sizes.includes(n)) n = L.sizes[0];
+  const S = SIZES[n];
+  return Object.assign({}, L, S, { n, tries: diffKey === 'expert' ? 4 : S.tries,
+    target: { steps: Math.round(L.steps * n), maxSteps: Math.round(L.maxSteps * n), pre: L.pre + (diffKey === 'facile' ? n - 6 : 0), hall: L.hall } });
+}
 const DIFF_KEYS = ['facile', 'moyen', 'difficile', 'expert'];
 
 const ROOMS = [
@@ -1076,7 +1098,7 @@ function chooseClues(P, D, rng) {
   }
   // Remplace les indices directs restants par des indices moins directs,
   // tant que l'énigme reste résoluble par la logique (rend l'énigme plus subtile)
-  for (const c of rng.shuffle(clues.filter(x => x.cat === 'direct'))) {
+  for (const c of D.subtle ? rng.shuffle(clues.filter(x => x.cat === 'direct')) : []) {
     const fc = famCount();
     const alts = rng.shuffle(pool[c.a].filter(x => x.cat !== 'direct' && !used.has(x.key) && x.cat !== 'rel'))
       .sort((x, y) => (fc[clueFam(x)] || 0) - (fc[clueFam(y)] || 0)).slice(0, 8);
@@ -1201,7 +1223,9 @@ function puzzleMetrics(P) {
     pre: tr.slice(0, first).filter(s => s.k === 'place').length // trouvés par simple lecture
   };
 }
-const meetsTarget = (m, t) => m.steps >= t.steps && m.pre <= t.pre && m.hall >= t.hall;
+const meetsTarget = (m, t) => m.steps >= t.steps && m.steps <= t.maxSteps && m.pre <= t.pre && m.hall >= t.hall;
+// Écart à la difficulté visée (0 = dans la cible)
+const targetGap = (m, t) => Math.max(0, t.steps - m.steps) + Math.max(0, m.steps - t.maxSteps) + 3 * Math.max(0, m.pre - t.pre) + 4 * Math.max(0, t.hall - m.hall);
 const hardness = m => m.steps + 4 * m.hall + 2 * m.glob - 5 * m.pre;
 
 // Tire 0 à 2 règles de la scène, vraies pour la solution
@@ -1223,12 +1247,14 @@ function chooseRules(P, D, rng) {
   return rng.shuffle(cands).slice(0, want);
 }
 
-function generatePuzzle(diffKey, seed) {
-  const D = DIFFS[diffKey], n = D.n, N = n * n, rng = makeRng(diffKey + '|' + seed);
+function generatePuzzle(diffKey, seed, size) {
+  const D = diffConfig(diffKey, size || DIFFS[diffKey].sizes[0]), n = D.n, N = n * n;
+  // Même graine qu'avant pour la taille par défaut de chaque niveau
+  const rng = makeRng((n === DIFFS[diffKey].sizes[0] ? diffKey : diffKey + n) + '|' + seed);
   // On génère plusieurs énigmes valides et on garde la première assez difficile
   // (à défaut, la plus difficile rencontrée)
   let best = null, bestH = -1e9, valid = 0, loose = null, looseH = -1e9;
-  for (let attempt = 0; attempt < 400 && valid < (D.tries || 22); attempt++) {
+  for (let attempt = 0; attempt < 400 && valid < D.tries; attempt++) {
     // 1) Solution : permutation des colonnes, personnes réparties sur les lignes
     const cols = rng.shuffle([...Array(n).keys()]), rowsOf = rng.shuffle([...Array(n).keys()]);
     const pos = rowsOf.map(r => r * n + cols[r]);
@@ -1297,14 +1323,16 @@ function generatePuzzle(diffKey, seed) {
     }
     valid++;
     if (meetsTarget(m, D.target)) return P;
-    if (h > bestH) { best = P; bestH = h; }
+    // à défaut, la plus proche de la difficulté visée (puis la plus difficile)
+    const gap = targetGap(m, D.target), sc = -gap * 1000 + h;
+    if (sc > bestH) { best = P; bestH = sc; }
   }
   if (best) return best;
   if (loose) return loose;
   throw new Error('Génération impossible');
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { playerWalk, allRules, clueFam, ruleText, ruleStatus, puzzleMetrics, generatePuzzle, logicSolve, countSolutions, clueText, clueStatus, DIFFS, DIFF_KEYS, OBJ, isBlocked, makeRng };
+if (typeof module !== 'undefined' && module.exports) module.exports = { diffConfig, SIZES, playerWalk, allRules, clueFam, ruleText, ruleStatus, puzzleMetrics, generatePuzzle, logicSolve, countSolutions, clueText, clueStatus, DIFFS, DIFF_KEYS, OBJ, isBlocked, makeRng };
 
 </script>
 <script>
@@ -1519,6 +1547,17 @@ const prefs = Object.assign({ theme: 'light', diff: 'facile', tuto: false }, Sto
 if (prefs.v !== 2) { prefs.theme = 'light'; prefs.v = 2; } // nouveau thème blanc par défaut
 const stats = Object.assign({ wins: {}, best: {}, played: {}, streak: 0, bestStreak: 0, lastDaily: null, hints: 0 }, Store.get('stats', {}));
 const savePrefs = () => Store.set('prefs', prefs);
+// Taille choisie pour chaque niveau (parmi celles que le niveau permet)
+if (!prefs.size) prefs.size = {};
+const sizeOf = d => DIFFS[d].sizes.includes(prefs.size[d]) ? prefs.size[d] : DIFFS[d].sizes[0];
+const sizeRange = d => { const z = DIFFS[d].sizes; return z.length > 1 ? `${z[0]} à ${z[z.length - 1]}` : `${z[0]}×${z[0]}`; };
+function pickerHtml(dAttr, zAttr) {
+  const d = prefs.diff, n = sizeOf(d);
+  const seg = DIFF_KEYS.map(k => `<button data-${dAttr}="${k}" class="${d === k ? 'on' : ''}">${DIFFS[k].label}<small>${sizeRange(k)}</small></button>`).join('');
+  const zs = DIFFS[d].sizes.map(z => `<button data-${zAttr}="${z}" class="${n === z ? 'on' : ''}">${z}×${z}</button>`).join('');
+  return `<div class="pkl">Difficulté <small>(précision des indices)</small></div><div class="seg">${seg}</div>
+    <div class="pkl">Taille de la grille</div><div class="seg sz" style="grid-template-columns:repeat(${DIFFS[d].sizes.length},1fr)">${zs}</div>`;
+}
 const saveStats = () => Store.set('stats', stats);
 
 /* ---------------------------------------------------------------------
@@ -2104,8 +2143,9 @@ function win() {
   const P = S.P, d = P.diff, t = Math.floor(S.elapsed);
   S.done = true; S.sel = -1; hint = null;
   stats.wins[d] = (stats.wins[d] || 0) + 1;
-  const record = !stats.best[d] || t < stats.best[d];
-  if (record) stats.best[d] = t;
+  // meilleur temps par niveau et par taille
+  const bk = d + P.n, record = !stats.best[bk] || t < stats.best[bk];
+  if (record) stats.best[bk] = t;
   if (S.daily) {
     if (stats.lastDaily !== S.daily) {
       stats.streak = stats.lastDaily === dayBefore(S.daily) ? stats.streak + 1 : 1;
@@ -2118,7 +2158,7 @@ function win() {
     <p style="text-align:center"><b>${esc(M.name)}</b> était ${M.g === 'f' ? 'seule' : 'seul'} avec ${esc(V.name)} ${esc(room.dans)}. ${M.g === 'f' ? 'Elle' : 'Il'} est ${M.g === 'f' ? 'confondue' : 'confondu'} !</p>
     <div class="big"><div><b>${fmtTime(t)}</b><span>Temps${record ? ' · record !' : ''}</span></div><div><b>${S.hints}</b><span>Indices utilisés</span></div><div><b>${S.wrongAcc}</b><span>Fausses accusations</span></div></div>
     ${S.daily ? `<p style="text-align:center">🔥 Série de jours : <b>${stats.streak}</b></p>` : ''}
-    <button class="btn pri" data-act="new">Nouvelle énigme <small>${DIFFS[prefs.diff].label}</small></button>
+    <button class="btn pri" data-act="new">Nouvelle énigme <small>${DIFFS[prefs.diff].label} · ${sizeOf(prefs.diff)}×${sizeOf(prefs.diff)}</small></button>
     <button class="btn" data-act="menu">☰ Menu</button>
     <button class="btn" data-close>Voir la grille résolue</button>`);
 }
@@ -2157,14 +2197,13 @@ const HOME_ART = `<svg viewBox="0 0 220 150" aria-hidden="true">
 </svg>`;
 function renderHome() {
   const g = S && !S.done ? S : null, D = g ? DIFFS[g.P.diff] : null;
-  const seg = DIFF_KEYS.map(k => `<button data-hdiff="${k}" class="${prefs.diff === k ? 'on' : ''}">${DIFFS[k].label}<small>${DIFFS[k].n}×${DIFFS[k].n}</small></button>`).join('');
   const doneToday = stats.lastDaily === todayStr();
   $('#home').innerHTML = `<div class="hm">
     <div class="hart">${HOME_ART}</div>
     <div class="logo">GRILLE CRIMINELLE</div>
     <p class="htag">Une victime, des suspects, une seule vérité.<br>Place chacun sur le plan et démasque le coupable.</p>
-    ${g ? `<button class="btn pri big" data-h="resume">▶ Reprendre l’enquête<small>${esc(g.P.title)} · ${D.label} · ${fmtTime(g.elapsed)}</small></button>` : ''}
-    <div class="hl">Difficulté</div><div class="seg">${seg}</div>
+    ${g ? `<button class="btn pri big" data-h="resume">▶ Reprendre l’enquête<small>${esc(g.P.title)} · ${D.label} ${g.P.n}×${g.P.n} · ${fmtTime(g.elapsed)}</small></button>` : ''}
+    ${pickerHtml('hdiff', 'hsize')}
     <button class="btn ${g ? '' : 'pri'}" data-h="new">🔎 Nouvelle enquête</button>
     <button class="btn" data-h="daily">📅 Énigme du jour <small>${doneToday ? 'résolue ✔' : todayStr().split('-').reverse().slice(0, 2).join('/')}</small></button>
     <div class="hrow"><button class="btn" data-h="tuto">🎓 Apprendre</button><button class="btn" data-h="rules">📜 Règles</button><button class="btn" data-h="stats">📊 Stats</button></div>
@@ -2175,21 +2214,22 @@ function closeHome() { homeOpen = false; $('#home').hidden = true; }
 function onHome(e) {
   const d = e.target.closest('[data-hdiff]');
   if (d) { prefs.diff = d.dataset.hdiff; savePrefs(); prefetch(prefs.diff); return renderHome(); }
+  const z = e.target.closest('[data-hsize]');
+  if (z) { prefs.size[prefs.diff] = +z.dataset.hsize; savePrefs(); prefetch(prefs.diff); return renderHome(); }
   const b = e.target.closest('[data-h]'); if (!b) return;
   switch (b.dataset.h) {
     case 'resume': closeHome(); renderAll(); return;
     case 'new': closeHome(); return startGame(prefs.diff, null);
     case 'daily': closeHome(); return startDaily();
-    case 'tuto': closeHome(); if (S && !S.done) { renderAll(); return startTuto(); } prefs.tuto = false; return startGame('facile', null);
+    case 'tuto': closeHome(); if (S && !S.done) { renderAll(); return startTuto(); } prefs.tuto = false; return startGame('facile', null, 6);
     case 'rules': return openRules();
     case 'stats': return openStats();
   }
 }
 function openMenu() {
-  const seg = DIFF_KEYS.map(k => `<button data-diff="${k}" class="${prefs.diff === k ? 'on' : ''}">${DIFFS[k].label}<small>${DIFFS[k].n}×${DIFFS[k].n}</small></button>`).join('');
-  const doneToday = S && S.daily === todayStr() && S.done && S.P.diff === prefs.diff;
+  const doneToday = S && S.daily === todayStr() && S.done && S.P.diff === prefs.diff && S.P.n === sizeOf(prefs.diff);
   openSheet(`<h2>Menu</h2>
-    <div style="font-size:13px;color:var(--muted)">Difficulté</div><div class="seg">${seg}</div>
+    ${pickerHtml('diff', 'size')}
     <button class="btn" data-act="home">🏠 Accueil</button>
     <button class="btn pri" data-act="new">🔎 Nouvelle énigme</button>
     <button class="btn" data-act="daily">📅 Énigme du jour <small>${doneToday ? 'résolue ✔' : todayStr().split('-').reverse().slice(0, 2).join('/')}</small></button>
@@ -2227,11 +2267,15 @@ function openRules() {
       <li>La grille reste affichée en haut pendant que tu fais défiler les témoignages.</li>
       <li>Les rangées et colonnes déjà occupées sont hachurées. Les conflits clignotent en rouge.</li>
       <li><b>Indice</b> te dit quoi faire ensuite (placer quelqu'un, poser des croix ou noter 2-3 cases), en nommant les cases (colonnes A, B, C…, rangées 1, 2, 3…) et en expliquant pourquoi. <b>Appliquer</b> le fait pour toi. <b>Vérifier</b> montre les erreurs.</li></ul>
+    <p><b>Difficulté et taille.</b> Le niveau règle la précision des indices : Facile donne des indices très directs, Expert des indices plus subtils. La taille se choisit à part : Facile de 6×6 à 9×9, Moyen de 7×7 à 9×9, Difficile 8×8 ou 9×9, Expert 9×9.</p>
     <p>Chaque énigme a une solution unique, trouvable par pure logique, sans deviner.</p>
     <button class="btn pri" data-close>Compris</button>`);
 }
 function openStats() {
-  const rows = DIFF_KEYS.map(k => `<tr><td>${DIFFS[k].label}</td><td>${stats.wins[k] || 0}</td><td>${stats.played[k] || 0}</td><td>${stats.best[k] ? fmtTime(stats.best[k]) : '—'}</td></tr>`).join('');
+  // anciens records (une seule taille par niveau) rangés sous la taille de l'époque
+  for (const k of DIFF_KEYS) if (stats.best[k]) { const bk = k + DIFFS[k].sizes[0]; if (!stats.best[bk] || stats.best[k] < stats.best[bk]) stats.best[bk] = stats.best[k]; delete stats.best[k]; saveStats(); }
+  const bests = k => DIFFS[k].sizes.filter(z => stats.best[k + z]).map(z => `${z}×${z} ${fmtTime(stats.best[k + z])}`).join('<br>') || '—';
+  const rows = DIFF_KEYS.map(k => `<tr><td>${DIFFS[k].label}</td><td>${stats.wins[k] || 0}</td><td>${stats.played[k] || 0}</td><td>${bests(k)}</td></tr>`).join('');
   const totalW = DIFF_KEYS.reduce((s, k) => s + (stats.wins[k] || 0), 0);
   openSheet(`<h2>📊 Statistiques</h2>
     <div class="big"><div><b>${totalW}</b><span>Victoires</span></div><div><b>🔥 ${currentStreak()}</b><span>Série de jours</span></div><div><b>${stats.bestStreak || 0}</b><span>Meilleure série</span></div></div>
@@ -2246,40 +2290,44 @@ function openStats() {
 let worker = null, jobId = 0; const jobs = {};
 try {
   const src = $('#core-src').textContent + `
-    onmessage = e => { try { postMessage({ id: e.data.id, P: generatePuzzle(e.data.diff, e.data.seed) }); }
+    onmessage = e => { try { postMessage({ id: e.data.id, P: generatePuzzle(e.data.diff, e.data.seed, e.data.size) }); }
       catch (err) { postMessage({ id: e.data.id, err: String(err) }); } };`;
   worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
   worker.onmessage = e => { const j = jobs[e.data.id]; delete jobs[e.data.id]; if (!j) return; e.data.P ? j.ok(e.data.P) : j.ko(e.data.err); };
   worker.onerror = () => { worker = null; for (const id in jobs) { const j = jobs[id]; delete jobs[id]; j.retry(); } };
 } catch (e) { worker = null; }
-function genSync(diff, seed) { return new Promise((ok, ko) => setTimeout(() => { try { ok(generatePuzzle(diff, seed)); } catch (e) { ko(e); } }, 30)); }
-function genAsync(diff, seed) {
-  if (!worker) return genSync(diff, seed);
-  return new Promise((ok, ko) => { const id = ++jobId; jobs[id] = { ok, ko, retry: () => genSync(diff, seed).then(ok, ko) }; worker.postMessage({ id, diff, seed }); });
+function genSync(diff, seed, size) { return new Promise((ok, ko) => setTimeout(() => { try { ok(generatePuzzle(diff, seed, size)); } catch (e) { ko(e); } }, 30)); }
+function genAsync(diff, seed, size) {
+  if (!worker) return genSync(diff, seed, size);
+  return new Promise((ok, ko) => { const id = ++jobId; jobs[id] = { ok, ko, retry: () => genSync(diff, seed, size).then(ok, ko) }; worker.postMessage({ id, diff, seed, size }); });
 }
 const randomSeed = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 // Énigme suivante préparée à l'avance pour la difficulté choisie
 const ahead = {};
-function prefetch(diff) { if (!ahead[diff]) { ahead[diff] = genAsync(diff, randomSeed()); ahead[diff].catch(() => { delete ahead[diff]; }); } }
+function prefetch(diff, size) {
+  const n = size || sizeOf(diff), k = diff + n;
+  if (!ahead[k]) { ahead[k] = genAsync(diff, randomSeed(), n); ahead[k].catch(() => { delete ahead[k]; }); }
+}
 
-function startGame(diff, daily) {
+function startGame(diff, daily, size) {
   closeSheet(); closeHome();
   $('#loading').hidden = false;
+  const n = size || sizeOf(diff), k = diff + n;
   let job;
-  if (!daily && ahead[diff]) { job = ahead[diff]; delete ahead[diff]; }
-  else job = genAsync(diff, daily ? 'jour-' + daily : randomSeed());
+  if (!daily && ahead[k]) { job = ahead[k]; delete ahead[k]; }
+  else job = genAsync(diff, daily ? 'jour-' + daily : randomSeed(), n);
   job.then(P => {
     S = newState(P, daily); hint = null; flash = null;
     stats.played[diff] = (stats.played[diff] || 0) + 1; saveStats();
     $('#loading').hidden = true;
     renderAll(); window.scrollTo({ top: 0 });
     if (!prefs.tuto) startTuto();
-    setTimeout(() => prefetch(diff), 500);
+    setTimeout(() => prefetch(diff, n), 500);
   }).catch(() => { $('#loading').hidden = true; toast('Erreur de génération, réessaie.'); });
 }
 function startDaily() {
   const t = todayStr();
-  if (S && S.daily === t && S.P.diff === prefs.diff) { closeSheet(); return toast(S.done ? 'Énigme du jour déjà résolue ✔ Reviens demain !' : 'Tu es déjà sur l’énigme du jour.'); }
+  if (S && S.daily === t && S.P.diff === prefs.diff && S.P.n === sizeOf(prefs.diff)) { closeSheet(); return toast(S.done ? 'Énigme du jour déjà résolue ✔ Reviens demain !' : 'Tu es déjà sur l’énigme du jour.'); }
   startGame(prefs.diff, t);
 }
 
@@ -2358,6 +2406,8 @@ function bind() {
     if (e.target === $('#modal') || e.target.closest('[data-close]')) return closeSheet();
     const d = e.target.closest('[data-diff]');
     if (d) { prefs.diff = d.dataset.diff; savePrefs(); prefetch(prefs.diff); return openMenu(); }
+    const z = e.target.closest('[data-size]');
+    if (z) { prefs.size[prefs.diff] = +z.dataset.size; savePrefs(); prefetch(prefs.diff); return openMenu(); }
     const a = e.target.closest('[data-acc]'); if (a) return accuse(+a.dataset.acc);
     const act = e.target.closest('[data-act]'); if (!act) return;
     switch (act.dataset.act) {
