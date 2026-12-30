@@ -69,12 +69,15 @@ input::placeholder{color:#6f6a63}
 #feuille p,#feuille li{color:#cfcac2}#feuille b{color:#f4f1ec}#feuille p+p{margin-top:8px}#feuille ul{padding:0;list-style:none}
 #feuille li{display:flex;gap:12px;align-items:center;padding:6px 0}#feuille li svg{width:76px;height:52px;flex:none}
 #feuille .b{margin-top:10px}
+.coach{background:#24211e;border:1px solid #4a443c;border-radius:16px;padding:12px 14px;margin-top:4px}
+.coach p{font-size:16px}.coach p+p{margin-top:6px}.coach .o{color:#a5a098;font-size:14px}.coach .b{margin-top:10px;width:100%}
+.vise{animation:vise 1s ease-in-out infinite alternate}@keyframes vise{from{opacity:.35}to{opacity:1}}
 .puls{animation:puls 1.1s ease-out 3}
 @keyframes puls{0%{r:20px;opacity:.9}100%{r:74px;opacity:0}}
 .onde{animation:onde 1.2s ease-in-out infinite alternate}
 @keyframes onde{from{opacity:.65}to{opacity:1}}
 .selb{animation:bat 1s ease-in-out infinite alternate}@keyframes bat{to{stroke-width:14}}
-@media (prefers-reduced-motion:reduce){.puls,.onde,.selb{animation:none}.puls{opacity:0}}
+@media (prefers-reduced-motion:reduce){.puls,.onde,.selb,.vise{animation:none}.puls{opacity:0}}
 </style>
 </head>
 <body>
@@ -215,7 +218,7 @@ const noter = () => ecrire(cleNotes(), {mien, hyp, croix});
 function chargerNotes() { const n = lire(cleNotes(), {}); mien = n.mien || {}; hyp = n.hyp || {}; croix = n.croix || {}; cible = choisi = echo = null; onglet = 'chasse'; outil = 's'; }
 function recevoir(n) {
   const a = E; if (a && JSON.stringify(a) === JSON.stringify(n)) return;
-  E = n; if (estSolo) ecrire('solo', E);
+  E = n; if (estSolo) ecrire(E.g != null ? 'guide' : 'solo', E.g != null && E.phase === 'fin' ? null : E);
   if (!a || a.code !== n.code || a.manche !== n.manche) chargerNotes();
   else if (!estSolo) {
     if (a.phase === 'attente' && n.phase === 'pose') toast(`${n.adv} a rejoint la partie !`);
@@ -236,7 +239,7 @@ function entrer(r) { jeton = r.jeton; estSolo = false; ecrire('partie', {code: r
 
 /* ===== Plateau ===== */
 function posBalise(i) { const [x, y] = depart(i); return [x < 0 ? -36 : x > 7 ? 836 : x * 100 + 50, y < 0 ? -36 : y > 7 ? 836 : y * 100 + 50]; }
-function plateau({pieces = {}, bal = true, log = [], croix = {}, chemin, rouges = new Set(), zones = true}) {
+function plateau({pieces = {}, bal = true, log = [], croix = {}, chemin, rouges = new Set(), zones = true, traces = [], vise = null}) {
   const connus = new Map(), sel = choisi != null ? log[choisi] : null;
   log.forEach(l => { if (l.t === 's') { connus.set(l.r.s, l.r.c); connus.set(l.c, l.r.c); } });
   let h = `<svg class="mer" id="mer" viewBox="-72 -72 944 944"><rect x="-3" y="-3" width="806" height="806" rx="10" fill="#1b1b1b" stroke="#5f5a53" stroke-width="5"/>`;
@@ -245,10 +248,13 @@ function plateau({pieces = {}, bal = true, log = [], croix = {}, chemin, rouges 
   for (const c in croix) { const x = c % N * 100 + 50, y = (c / N | 0) * 100 + 50; h += `<path d="M${x - 17} ${y - 17}l34 34m0 -34l-34 34" stroke="#8d877e" stroke-width="8" stroke-linecap="round"/>`; }
   for (const k in pieces) { const p = pieces[k]; h += `<g data-k="${k}" transform="translate(${p.x * 100} ${p.y * 100})">${rouges.has(k) ? cellules(k, {x: 0, y: 0, r: p.r}).map(([x, y]) => `<rect x="${x * 100 + 3}" y="${y * 100 + 3}" width="94" height="94" rx="14" fill="#a3263a"/>`).join('') : ''}${dessin(k, p.r)}</g>`; }
   if (chemin) h += rayon(chemin, carte(pieces));
+  for (const [ch, ma] of traces) h += rayon(ch, ma);
+  if (vise && vise[0] === 'd') h += `<rect class="vise" x="${vise[1] % 7 * 100 + 5}" y="${(vise[1] / 7 | 0) * 100 + 5}" width="190" height="190" rx="24" fill="#ffffff22" stroke="#f4f1ec" stroke-width="8" stroke-dasharray="20 14"/>`;
   if (cible != null && outil === 'd' && bal === 'jeu') h += `<rect class="selb" x="${cible % 7 * 100 + 5}" y="${(cible / 7 | 0) * 100 + 5}" width="190" height="190" rx="24" fill="#ffffff26" stroke="#f4f1ec" stroke-width="8"/>`;
   if (bal) for (let i = 0; i < 32; i++) {
     const [x, y] = posBalise(i), on = bal === 'jeu' && outil === 's' && cible === i, e = sel && sel.t === 's' && (sel.c === i || sel.r.s === i), lu = connus.get(i), [an, co] = couleurs(lu);
     if (echo && (echo.c === i || echo.r.s === i)) h += `<circle class="puls" cx="${x}" cy="${y}" r="20" fill="none" stroke="${couleurs(echo.r.c)[0]}" stroke-width="9" style="animation-delay:${echo.c === i ? 0 : .5}s"/>`;
+    if (vise && vise[0] === 's' && vise[1] === i) h += `<circle class="vise" cx="${x}" cy="${y}" r="44" fill="#f4f1ec55" stroke="#f4f1ec" stroke-width="7"/>`;
     h += `<g data-b="${i}"><rect x="${x - 50}" y="${y - 50}" width="100" height="100" fill="#0000"/><circle cx="${x}" cy="${y}" r="${lu ? 28 : 31}" fill="${lu ? co : on ? '#f4f1ec' : lu === '' ? '#45413c' : '#121212'}" stroke="${on && !lu ? '#f4f1ec' : an}" stroke-width="${lu ? 9 : 4}"/>${on || e ? `<circle cx="${x}" cy="${y}" r="41" fill="none" stroke="#f4f1ec" stroke-width="6"/>` : ''}<text x="${x}" y="${y + 11}" font-size="31" font-weight="700" text-anchor="middle" fill="${lu || on ? '#161616' : '#f4f1ec'}">${i + 1}</text></g>`;
   }
   return h + '<g id="drag"></g></svg>';
@@ -259,7 +265,7 @@ const casier = p => `<div class="casier">${[...ORDRE].map(k => `<div data-c="${k
 const tete = (t, s = '') => `<header><button data-a="menu" aria-label="Accueil">‹</button><div class="t">${t}<small>${horsLigne && !estSolo ? 'Connexion perdue, nouvel essai…' : s}</small></div><button data-a="regles" aria-label="Règles">?</button></header>`;
 function rendre() {
   const j = $('.defile'), sc = j && j.dataset.e === E?.phase ? j.scrollTop : 0;
-  app.innerHTML = !E ? accueil() : E.phase === 'attente' ? attente() : E.phase === 'pose' ? pose() : E.phase === 'jeu' ? jeu() : fin();
+  app.innerHTML = !E ? accueil() : E.phase === 'attente' ? attente() : E.phase === 'pose' ? pose() : E.phase === 'jeu' ? (E.g != null ? guide() : jeu()) : fin();
   const n = $('.defile'); if (n) { n.dataset.e = E?.phase; n.scrollTop = sc; }
 }
 function accueil() {
@@ -270,6 +276,7 @@ function accueil() {
   <div><label for="nom">Ton prénom</label><input id="nom" maxlength="14" autocomplete="off" value="${esc(lire('nom', ''))}"></div>
   <button class="b ${p ? '' : 'p'} large" data-a="creer" ${occupe ? 'disabled' : ''}>Créer une partie à deux</button>
   <div><label for="code">Code reçu</label><div class="rang"><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCDE" value="${esc(saisieCode)}"><button class="b" data-a="rejoindre" style="flex:0 0 auto;min-height:50px" ${occupe ? 'disabled' : ''}>Rejoindre</button></div></div>
+  <button class="b large" data-a="guide">${lire('guide') ? 'Reprendre la partie guidée' : 'Apprendre avec une partie guidée'}</button>
   <div class="rang"><button class="b" data-a="solo">${s && s.phase === 'jeu' ? 'Reprendre en solo' : "S'entraîner seul"}</button><button class="b" data-a="regles">Règles</button></div></div></div>`;
 }
 const attente = () => tete('En attente', 'Partie à deux') + `<div class="defile"><div class="accueil" style="padding-top:36px"><p class="s">Donne ce code à l'autre joueur :</p><div class="code">${E.code}</div><button class="b p large" data-a="partager">Envoyer l'invitation</button><p class="s">La partie démarre dès que l'autre a rejoint. Tu peux fermer l'écran, elle est gardée 14 jours.</p></div></div>`;
@@ -277,7 +284,7 @@ function pose() {
   if (E.pret) return tete('Sculptures cachées', `${esc(E.adv)} se prépare`) + plateau({pieces: E.pieces}) + `<p class="aide" style="padding-top:18px">Dès que ${esc(E.adv)} aura caché ses sculptures, la partie commence. ${E.premier === E.moi ? 'Tu joueras en premier.' : `${esc(E.adv)} jouera en premier.`}</p>`;
   const bad = fautives(mien), tout = Object.keys(mien).length === 5 && !bad.size, ombre = tout ? dansLombre(mien) : new Set(), ok = tout && !ombre.size;
   return tete('Cache tes sculptures', `Contre ${esc(E.adv)}${E.advPret ? ', déjà en place' : ''}`) + plateau({pieces: mien, rouges: ombre.size ? ombre : bad}) + casier(mien) +
-    `<div class="act"><button class="b" data-a="hasard">Au hasard</button><button class="b p" data-a="pret" ${ok && !occupe ? '' : 'disabled'}>C'est prêt</button></div><p class="aide">${ombre.size ? `Aucun rayon n'atteint ${[...ombre].map(k => (k === 'B' ? "l'équerre" : k === 'M' ? "l'anneau" : k === 'R' ? 'la passerelle' : 'le ' + CREA[k].nom.toLowerCase())).join(' ni ')}. Déplace une sculpture pour laisser passer la lumière.` : bad.size ? 'Les sculptures en rouge se touchent. Seuls les coins peuvent se toucher.' : 'Glisse une sculpture pour la déplacer, touche-la pour la tourner.'}</p>`;
+    `<div class="act"><button class="b" data-a="hasard">Au hasard</button><button class="b p" data-a="pret" ${ok && !occupe ? '' : 'disabled'}>C'est prêt</button></div><p class="aide">${E.g != null && !bad.size && !ombre.size ? 'Commence par cacher tes cinq sculptures. Glisse-les sur le plateau et touche-les pour les tourner, ou choisis « Au hasard ». Puis touche « C\'est prêt ».' : ombre.size ? `Aucun rayon n'atteint ${[...ombre].map(k => (k === 'B' ? "l'équerre" : k === 'M' ? "l'anneau" : k === 'R' ? 'la passerelle' : 'le ' + CREA[k].nom.toLowerCase())).join(' ni ')}. Déplace une sculpture pour laisser passer la lumière.` : bad.size ? 'Les sculptures en rouge se touchent. Seuls les coins peuvent se toucher.' : 'Glisse une sculpture pour la déplacer, touche-la pour la tourner.'}</p>`;
 }
 const couleurs = c => c ? [CREA[c[0]].coul, CREA[c.at(-1)].coul] : ['#6b655d', '#121212'];
 const nomLueur = c => !c ? 'écho incolore' : c.length === 1 ? 'écho ' + CREA[c].teinte : `anneau ${CREA[c[0]].teinte}, cœur ${CREA[c[1]].teinte}`;
@@ -305,12 +312,12 @@ function jeu() {
   return h + (info ? `<p class="aide">${info}</p>` : '') + `<div class="defile">${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}</div>`;
 }
 function fin() {
-  const g = E.gagnant, t = estSolo ? 'Trouvé !' : g === 2 ? 'Égalité !' : g === E.moi ? 'Gagné !' : 'Perdu…';
-  const s = estSolo ? `En ${E.coups} coups` : g === 2 ? 'Vous avez trouvé tous les deux' : g === E.moi ? 'Bravo, bel éclairage' : `${esc(E.adv)} a trouvé avant toi`;
+  const g = E.gagnant, t = E.g != null ? 'Gagné !' : estSolo ? 'Trouvé !' : g === 2 ? 'Égalité !' : g === E.moi ? 'Gagné !' : 'Perdu…';
+  const s = E.g != null ? 'Tu sais jouer à Clairverre' : estSolo ? `En ${E.coups} coups` : g === 2 ? 'Vous avez trouvé tous les deux' : g === E.moi ? 'Bravo, bel éclairage' : `${esc(E.adv)} a trouvé avant toi`;
   const mer = onglet === 'mer';
   return tete(t, s) + (estSolo ? '' : `<div class="seg"><button data-o="chasse" class="${mer ? '' : 'on'}">Salle de ${esc(E.adv)}</button><button data-o="mer" class="${mer ? 'on' : ''}">Ma salle</button></div>`) +
     plateau({pieces: mer ? E.pieces : E.advPieces, log: mer ? E.advLog : E.log, chemin: (l => l && l.t === 's' ? signal(carte(mer ? E.pieces : E.advPieces), l.c).chemin : null)((mer ? E.advLog : E.log)[choisi])}) +
-    `<div class="act" style="padding-top:10px"><button class="b p large" data-a="${estSolo ? 'soloNeuf' : 'revanche'}" ${E.rev || occupe ? 'disabled' : ''}>${estSolo ? 'Nouvelle salle' : E.rev ? `En attente de ${esc(E.adv)}` : E.advRev ? `${esc(E.adv)} veut sa revanche : accepter` : 'Revanche'}</button></div><div class="defile">${lignes(mer ? E.advLog : E.log, '')}</div>`;
+    (E.g != null ? '<div class="act" style="padding-top:10px"><button class="b p" data-a="menu">Jouer à deux</button><button class="b" data-a="solo">Essayer sans aide</button></div><p class="aide">Voici la salle de l\'ordinateur. Touche une ligne pour revoir le trajet d\'un rayon.</p><div class="defile">' + lignes(E.log, '') + '</div>' : `<div class="act" style="padding-top:10px"><button class="b p large" data-a="${estSolo ? 'soloNeuf' : 'revanche'}" ${E.rev || occupe ? 'disabled' : ''}>${estSolo ? 'Nouvelle salle' : E.rev ? `En attente de ${esc(E.adv)}` : E.advRev ? `${esc(E.adv)} veut sa revanche : accepter` : 'Revanche'}</button></div><div class="defile">${lignes(mer ? E.advLog : E.log, '')}</div>`);
 }
 function regles() {
   const li = (k, t) => `<li>${vignette(k)}<span><b>${CREA[k].nom}</b> (${CREA[k].teinte}) : ${t}</span></li>`;
@@ -320,6 +327,63 @@ function regles() {
   <p>Un <b>bloc</b> renvoie le rayon d'où il vient. Une <b>lame en biais</b> le fait tourner d'un quart de tour. Deux sculptures ne se touchent jamais, sauf par un coin.</p><p><b>Règle de la lumière.</b> Chaque sculpture doit pouvoir être touchée par au moins un rayon envoyé du bord, rebonds compris. Le jeu le vérifie pour toi.</p>
   <h3>Fin de partie</h3><p>Si le joueur qui a commencé trouve le premier, l'autre a une dernière chance de proposer. S'il réussit aussi, c'est l'égalité.</p>
   <h3>Astuces</h3><p>Touche une case vide pour la marquer d'une croix. Touche une ligne du journal pour comparer cet écho avec les sculptures que tu as posées.</p><button class="b p large" data-a="ferme">Compris</button>`);
+}
+
+/* ===== Partie guidée : une vraie partie contre un ordinateur bienveillant, qui ne propose jamais =====
+   Étapes : t = texte, q = question à poser puis explication, k = sculpture à poser, salle = regarder sa salle, fin = proposer. */
+const SALLE_GUIDE = {B: {x: 5, y: 4, r: 2}, R: {x: 3, y: 0, r: 0}, P: {x: 1, y: 2, r: 0}, C: {x: 2, y: 6, r: 1}, M: {x: 7, y: 3, r: 0}};
+const ETAPES = [
+  {t: "L'ordinateur a caché ses cinq sculptures dans cette salle. À toi de les retrouver, je t'aide jusqu'au bout.</p><p>À chaque tour, tu poses une question. Puis l'ordinateur en pose une sur ta salle."},
+  {q: ['s', 9], t: 'Commence par un <b>rayon</b>. Touche la balise <b>10</b> qui clignote, puis « Envoyer ».',
+    r: 'Sorti en face, en <b>31</b>. Durée : <b>8 s</b>, une par case. Les balises restent grises : <b>aucune couleur</b>.</p><p>Le rayon n\'a rien touché, donc cette ligne est vide.'},
+  {salle: 1, t: "L'ordinateur a joué à son tour. Voici <b>ta salle</b>, avec le trajet de son rayon. Il apprend des choses sur toi, comme toi sur lui.</p><p>Dans une vraie partie, l'onglet « Ma salle » montre tout ce que l'autre sait."},
+  {q: ['s', 1], t: 'Essaie maintenant la balise <b>2</b>.',
+    r: 'Entré en <b>2</b>, sorti en <b>30</b> : le rayon a <b>tourné</b>. Une lame en biais se trouve là où les deux lignes se croisent.</p><p>L\'écho est <b>corail</b>, la couleur du paravent.'},
+  {k: 'P', de: [1], t: 'Pose le <b>paravent</b> pour que sa première lame, à gauche, soit au coude du rayon. Il est à plat : sa deuxième lame est à droite de la première.'},
+  {q: ['s', 2], t: 'Voyons ce qu\'il y a autour. Envoie un rayon en <b>3</b>.',
+    r: 'Il est <b>revenu au départ</b>, donc il a frappé un <b>bloc</b>.</p><p>La balise 3 a pris deux couleurs. Le <b>tour corail</b> : le paravent d\'abord. Le <b>cœur glacier</b> : puis la passerelle, dont un bloc est tout en haut.'},
+  {q: ['s', 19], t: 'Il reste à savoir où est l\'autre bloc de la passerelle. Envoie un rayon en <b>20</b>.',
+    r: '<b>16 s</b> aller et retour, donc 8 cases à l\'aller. Il est monté jusqu\'en haut, a tourné sur une lame, puis frappé un bloc juste à côté.</p><p>Tout est <b>glacier</b> : c\'est encore la passerelle.'},
+  {k: 'R', de: [2, 19], t: 'Pose la <b>passerelle</b> tout en haut : sa lame au bout du rayon 20, son premier bloc au bout du rayon 3.'},
+  {q: ['s', 7], t: 'Passe de l\'autre côté, avec la balise <b>8</b>.',
+    r: 'Tout droit jusqu\'en <b>17</b>, mais en <b>11 s</b> au lieu de 8. Ces 3 secondes en plus trahissent l\'<b>anneau</b>, que la lumière traverse au ralenti.</p><p>Il est dans cette colonne, mais à quelle hauteur ?'},
+  {q: ['s', 11], t: 'Cherche-le avec un rayon en travers, depuis la balise <b>12</b>.',
+    r: 'Encore <b>11 s</b> et la couleur <b>glycine</b>. L\'anneau est sur les deux lignes à la fois, donc à leur <b>croisement</b>.'},
+  {k: 'M', de: [7, 11], t: 'Pose l\'<b>anneau</b> là où les deux rayons se croisent.'},
+  {q: ['d', 33], t: 'Essaie le <b>drone</b>. Il survole quatre cases et compte celles qui sont occupées. Touche la zone qui clignote.',
+    r: '<b>3 cases sur 4</b>. Il y a donc quelque chose de massif ici. Un rayon dira ce que c\'est.'},
+  {q: ['s', 18], t: 'Envoie un rayon vers cette zone, depuis la balise <b>19</b>.',
+    r: 'Il a tourné une fois, pour sortir en <b>28</b>. L\'écho est <b>ambre</b> : c\'est l\'équerre, avec sa lame au coude du rayon.</p><p>Ses deux blocs sont dans les trois cases vues par le drone.'},
+  {k: 'B', de: [18], t: 'Pose l\'<b>équerre</b>. Sa lame va au coude du rayon et ses deux blocs juste à droite. Touche-la pour la tourner.'},
+  {q: ['s', 14], t: 'Plus que le <b>crochet</b>. Envoie un rayon en <b>15</b>.',
+    r: 'Couleur <b>tilleul</b>, un seul virage, sortie en <b>21</b>. Tu sais déjà lire ça : la lame est au coude.'},
+  {k: 'C', de: [14], t: 'À toi de jouer : pose le <b>crochet</b>. Le rayon descend après la lame, donc son bloc n\'est pas en dessous. Il est juste derrière, à gauche.'},
+  {fin: 1, t: 'Tes cinq sculptures sont en place et tous les échos s\'expliquent. Touche <b>Proposer</b>.</p><p>Dans une vraie partie, une erreur te fait passer ton prochain tour. Propose donc quand tu es sûr de toi.'}
+];
+const guideNeuf = () => ({...solo.neuf(), code: 'GUIDE', phase: 'pose', pret: false, advPret: true, adv: "l'ordinateur", secret: SALLE_GUIDE, g: 0, fait: false});
+const etape = () => E && E.g != null && E.phase === 'jeu' ? ETAPES[E.g] : null;
+const memePose = (a, b) => !!a && ['x', 'y', 'r'].every(z => a[z] === b[z]);
+const nomArt = k => ({B: "l'équerre", R: 'la passerelle', P: 'le paravent', C: 'le crochet', M: "l'anneau"})[k];
+function tourOrdinateur(e) {                       // il pose une question au hasard et ne propose jamais
+  const dispo = [...Array(32).keys()].filter(i => !e.advLog.some(l => l.c === i || l.r.s === i)); if (!dispo.length) return;
+  const rep = reponses(e.pieces).s, utiles = dispo.filter(i => rep[i].c), c = (e.advLog.length ? dispo : utiles)[Math.random() * (e.advLog.length ? dispo : utiles).length | 0];
+  e.advLog.push({t: 's', c, r: rep[c]});
+}
+function guide() {
+  const p = ETAPES[E.g], ma = carte(E.secret), tr = l => l.map(i => [signal(ma, i).chemin, ma]);
+  outil = p.q ? p.q[0] : 's';
+  let pl, outils = '', txt = p.t, bouton = '<button class="b p" data-a="suite">Continuer</button>';
+  if (p.salle) { const l = E.advLog.at(-1); pl = {pieces: E.pieces, log: E.advLog, traces: [[signal(carte(E.pieces), l.c).chemin, carte(E.pieces)]]}; }
+  else if (p.q) {
+    pl = {pieces: hyp, log: E.log, bal: 'jeu', vise: E.fait || cible != null ? null : p.q, traces: E.fait && p.q[0] === 's' ? tr([p.q[1]]) : []};
+    if (E.fait) txt = p.r; else { bouton = ''; outils = `<div class="act"><button class="b p" data-a="envoyer" ${cible != null ? '' : 'disabled'}>${cible == null ? (p.q[0] === 's' ? 'Touche la balise' : 'Touche la zone') : p.q[0] === 's' ? `Envoyer en ${cible + 1}` : 'Envoyer le drone'}</button></div>`; }
+  } else if (p.k) {
+    const a = hyp[p.k], v = E.secret[p.k], ok = memePose(a, v);
+    pl = {pieces: hyp, log: E.log, bal: 'jeu', traces: tr(p.de)}; outils = casier(hyp);
+    if (ok) txt = `Exactement, ${nomArt(p.k)} est à sa place.`;
+    else { if (a) txt = (a.r !== v.r ? "Presque. Touche-la sur le plateau pour la tourner." : "Le sens est bon, mais pas encore la place. Glisse-la jusqu'à ce que le tracé s'explique.").replace(/Touche-la|Glisse-la/, m => 'BR'.includes(p.k) ? m : m.replace('-la', '-le')).replace('la tourner', 'BR'.includes(p.k) ? 'la tourner' : 'le tourner') + '</p><p class="o">' + p.t; bouton = '<button class="b" data-a="montre">Montre-moi</button>'; }
+  } else { pl = {pieces: hyp, log: E.log, bal: 'jeu'}; if (p.fin) bouton = '<button class="b p" data-a="oui">Proposer</button>'; }
+  return tete('Partie guidée', `Étape ${E.g + 1} sur ${ETAPES.length}`) + plateau(pl) + outils + `<div class="defile"><div class="coach"><p>${txt}</p>${bouton}</div></div>`;
 }
 
 /* ===== Actions ===== */
@@ -334,9 +398,12 @@ const ACT = {
   reprendre() { const p = lire('partie'); faire(async () => { try { entrer({jeton: p.jeton, etat: await rpc('etat', {p_code: p.code, p_jeton: p.jeton})}); } catch (e) { if (e.message !== 'RESEAU') ecrire('partie', null); throw e; } }); },
   async partager() { const u = location.origin + location.pathname + '#' + E.code, t = `Rejoins-moi sur Clairverre, code ${E.code}`; try { if (navigator.share) await navigator.share({text: t, url: u}); else { await navigator.clipboard.writeText(t + ' ' + u); toast('Invitation copiée'); } } catch {} },
   hasard() { mien = hasard(); noter(); rendre(); },
-  pret() { faire(async () => recevoir(await rpc('poser', {...acces(), p_pieces: mien, p_rep: reponses(mien)}))); },
+  guide() { estSolo = true; jeton = null; E = null; recevoir(lire('guide') || guideNeuf()); },
+  suite() { const e = structuredClone(E), p = ETAPES[e.g]; if (p.q) tourOrdinateur(e); e.g++; e.fait = false; cible = null; recevoir(e); },
+  montre() { const k = etape()?.k; if (k) { hyp[k] = {...E.secret[k]}; noter(); rendre(); } },
+  pret() { if (E.g != null) return recevoir({...E, phase: 'jeu', pret: true, pieces: structuredClone(mien)}); faire(async () => recevoir(await rpc('poser', {...acces(), p_pieces: mien, p_rep: reponses(mien)}))); },
   outil() { outil = outil === 's' ? 'd' : 's'; cible = null; rendre(); },
-  envoyer() { const t = outil, c = cible; if (c == null) return; faire(async () => { const n = await envoi(t, c); cible = null; choisi = null; recevoir(n); const l = E.log.at(-1); if (l && l.t === 's') { echo = l; setTimeout(() => { echo = null; }, 200); } if (l) toast(l.t === 's' ? `Sortie en ${l.r.s + 1}, ${l.r.t} s, ${nomLueur(l.r.c)}` : l.r ? `${l.r} case${l.r > 1 ? 's occupées' : ' occupée'} sur 4` : 'Zone vide'); }); },
+  envoyer() { const t = outil, c = cible; if (c == null) return; faire(async () => { const n = await envoi(t, c); cible = null; choisi = null; if (E.g != null) n.fait = true; recevoir(n); const l = E.log.at(-1); if (l && l.t === 's') { echo = l; setTimeout(() => { echo = null; }, 200); } if (l && E.g == null) toast(l.t === 's' ? `Sortie en ${l.r.s + 1}, ${l.r.t} s, ${nomLueur(l.r.c)}` : l.r ? `${l.r} case${l.r > 1 ? 's occupées' : ' occupée'} sur 4` : 'Zone vide'); }); },
   proposer() { feuilleOuvre(`<h2>Proposer cette solution ?</h2><p>${estSolo ? 'Une erreur coûte 3 coups.' : E.dernier ? "C'est ta dernière chance : juste, c'est l'égalité." : 'Si elle est fausse, tu passes ton prochain tour.'}</p><button class="b p large" data-a="oui">Proposer</button><button class="b large" data-a="ferme">Pas encore</button>`); },
   oui() { feuilleFerme(); const p = structuredClone(hyp); faire(async () => { recevoir(await envoi('p', null, p, reponses(p))); const l = E.log.at(-1); if (E.phase === 'jeu') toast(l.ok ? `Trouvé ! ${E.adv} a une dernière chance.` : `Raté : ${l.r} bien placée${l.r > 1 ? 's' : ''} sur 5`); }); },
   revanche() { faire(async () => recevoir(await rpc('revanche', acces()))); },
@@ -359,6 +426,7 @@ app.addEventListener('pointerdown', e => {
   let k = cas?.dataset.c || pc?.dataset.k;
   if (!k && x >= 0 && y >= 0 && x < N && y < N) k = carte(P)[(y | 0) * N + (x | 0)]?.k;
   if (e.target.closest('[data-b]') || (outil === 'd' && E.phase === 'jeu' && !cas)) k = null;
+  if (E.g != null && E.phase === 'jeu') { const p = ETAPES[E.g]; if (k && k !== p.k) k = null; if (!k && (!p.q || E.fait)) return; }
   if (!k && !e.target.closest('#mer')) return;
   const p = k && P[k], r = p ? p.r : 0, [w, h] = k ? taille(k, r) : [0, 0];
   drag = {id: e.pointerId, k, p, r, cas: !!cas, x0: e.clientX, y0: e.clientY, dx: p && !cas ? x - p.x : w / 2, dy: p && !cas ? y - p.y : h / 2 + (cas ? .6 : 0), b: e.target.closest('[data-b]')?.dataset.b, bouge: false, x, y};
@@ -387,6 +455,9 @@ function lacher(e) {
     if (outil === 'd') cible = Math.max(0, Math.min(6, Math.round(d.y) - 1)) * 7 + Math.max(0, Math.min(6, Math.round(d.x) - 1));
     else { const c = (d.y | 0) * N + (d.x | 0); if (croix[c]) delete croix[c]; else croix[c] = 1; }
   }
+  const q = etape()?.q;
+  if (q && cible != null) { if (q[0] === 'd') { const x = q[1] % 7, y = q[1] / 7 | 0; cible = d.x > x && d.x < x + 2 && d.y > y && d.y < y + 2 ? q[1] : null; } else if (cible !== q[1]) cible = null; if (cible == null) toast('Touche plutôt le repère qui clignote.'); }
+  if (etape()) { croix = {}; if (!q || cible != null) $('#toast').classList.remove('on'); }
   noter(); rendre();
 }
 addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
