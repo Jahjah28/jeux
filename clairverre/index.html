@@ -8,7 +8,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Clairverre">
 <meta name="theme-color" content="#121212">
 <meta name="format-detection" content="telephone=no">
@@ -18,7 +17,10 @@
 :root{--encre:#f4f1ec;--doux:#a5a098;--mer:#f4f1ec;--trait:#343230;--fond:#121212;--clair:#1f1f1f}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;margin:0}
 html,body{height:100%;overflow:hidden;background:var(--fond);color:var(--encre);font:16px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;touch-action:manipulation}
-#app{height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
+#app{height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column;padding:calc(48px + env(safe-area-inset-top)) 0 0}
+/* Depuis iOS 26, une appli de l'écran d'accueil floute le haut de la page, sauf si une barre fixe, opaque et pleine largeur s'y trouve. */
+#haut,header{position:fixed;top:0;left:0;right:0;background-color:#121212}
+#haut{height:calc(14px + env(safe-area-inset-top));z-index:4}
 button{font:inherit;color:inherit;border:0;background:none;min-height:44px;cursor:pointer}
 button:disabled{cursor:default}
 .b{border-radius:14px;padding:0 18px;font-weight:650;background:var(--clair);color:var(--mer)}
@@ -26,11 +28,13 @@ button:disabled{cursor:default}
 .b:disabled{background:#232221;color:#8f8a82}
 .large{width:100%;min-height:52px}
 .defile{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:4px;padding:2px 8px;min-height:48px}
+header{z-index:5;display:flex;align-items:center;gap:4px;padding:calc(2px + env(safe-area-inset-top)) 8px 2px;height:calc(48px + env(safe-area-inset-top))}
 header .t{flex:1;text-align:center;font-weight:700;line-height:1.2;overflow:hidden}
 header .t small{display:block;font-weight:500;color:var(--doux);font-size:13px}
 header button{width:44px;font-size:24px;color:var(--mer)}
 .accueil{display:flex;flex-direction:column;gap:12px;padding-top:12px}
+#app.libre{padding-top:calc(14px + env(safe-area-inset-top))}.libre .accueil{padding-top:0}
+.pied{display:flex;gap:8px;padding-top:16px}.pied .b{flex:1}
 .accueil h1{font-size:40px;letter-spacing:-.02em;text-align:center;line-height:1}
 .accueil .s{text-align:center;color:var(--doux);margin-bottom:4px}
 .scene{width:100%;border-radius:24px;display:block}
@@ -82,7 +86,7 @@ input::placeholder{color:#6f6a63}
 </style>
 </head>
 <body>
-<div id="app"></div><div id="toast" role="status"></div><div id="voile"><div id="feuille"></div></div>
+<div id="haut"></div><div id="app"></div><div id="toast" role="status"></div><div id="voile"><div id="feuille"></div></div>
 <script>
 'use strict';
 /* ===== Réglages du relais en ligne ===== */
@@ -322,17 +326,20 @@ function plateau({pieces = {}, bal = true, log = [], croix = {}, chemin, rouges 
 const casier = p => `<div class="casier">${[...ORDRE].map(k => `<div data-c="${k}" class="${p[k] ? 'mis' : ''}">${vignette(k)}</div>`).join('')}</div>`;
 
 /* ===== Écrans ===== */
-const tete = (t, s = '') => `<header><button data-a="menu" aria-label="Accueil">‹</button><div class="t">${t}<small>${horsLigne && !estSolo ? 'Connexion perdue, nouvel essai…' : s}</small></div><button data-a="regles" aria-label="Règles">?</button></header>`;
+const tete = (t, s = '') => `<header><button data-a="menu" aria-label="Accueil">‹</button><div class="t">${t}<small>${horsLigne && !estSolo ? 'Connexion perdue, nouvel essai…' : E.advParti ? `${esc(E.adv)} a quitté la partie` : s}</small></div><button data-a="regles" aria-label="Règles">?</button></header>`;
 function rendre() {
   const j = $('.defile'), sc = j && j.dataset.e === E?.phase ? j.scrollTop : 0;
+  app.classList.toggle('libre', !E);
   app.innerHTML = !E ? accueil() : E.phase === 'attente' ? attente() : E.phase === 'pose' ? pose() : E.phase === 'jeu' ? (E.g != null ? guide() : jeu()) : fin();
   const n = $('.defile'); if (n) { n.dataset.e = E?.phase; n.scrollTop = sc; }
+  if (E?.advParti && departVu !== E.code) { departVu = E.code; feuilleOuvre(`<h2>${esc(E.adv)} a quitté la partie</h2><p>Vous ne pouvez plus la continuer. Tu peux la quitter aussi, ou rester pour relire ce que tu as trouvé.</p><button class="b p large" data-a="partirOui">Quitter la partie</button><button class="b large" data-a="ferme">Rester</button>`); }
 }
+let departVu = '';
 function accueil() {
   const p = lire('partie'), s = lire(choixFormat() === 'G' ? 'soloG' : 'solo');
   return `<div class="defile"><div class="accueil"><svg class="scene" viewBox="0 0 900 400"><rect width="900" height="400" fill="#1a1a19"/><path d="M190 0H290L420 400H60ZM610 0H710L860 400H470Z" fill="#fff" opacity=".045"/><g transform="translate(0 -30)"><g fill="none" stroke-width="22" opacity=".32"><path d="M0 150H250" stroke="#fff"/><path d="M250 150V270H450" stroke="#8fd19a"/><path d="M450 270H650" stroke="#c9a2ea"/><path d="M650 270V0" stroke="#f0b04f"/></g><path d="M0 150H250V270H650V0" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><g transform="translate(200 0)">${dessin('C', 2)}</g><g transform="translate(200 220)">${DESSIN.C}</g><g transform="translate(400 220)">${DESSIN.M}</g><g transform="translate(500 220)">${dessin('B', 3)}</g><g transform="translate(330 70) scale(.8)">${DESSIN.P}</g></g></svg>
   <h1>Clairverre</h1><p class="s">Suis la lumière, retrouve les sculptures.</p>
-  ${p ? `<button class="b p large" data-a="reprendre">Reprendre la partie ${esc(p.code)}</button>` : ''}
+  ${p ? `<button class="b p large" data-a="reprendre">Reprendre la partie ${esc(p.code)}</button><button class="b large" data-a="partir" ${occupe ? 'disabled' : ''}>Quitter la partie à deux</button>` : ''}
   <div><label for="nom">Ton prénom</label><input id="nom" maxlength="14" autocomplete="off" value="${esc(lire('nom', ''))}"></div>
   <div class="seg" style="margin:0">${['P', 'G'].map(f => `<button data-f="${f}" class="${choixFormat() === f ? 'on' : ''}">${FORMATS[f].nom}<small>${FORMATS[f].o.length} sculptures</small></button>`).join('')}</div>
   <button class="b ${p ? '' : 'p'} large" data-a="creer" ${occupe ? 'disabled' : ''}>Créer une partie à deux</button>
@@ -367,15 +374,15 @@ function jeu() {
   if (!estSolo) h += `<div class="seg"><button data-o="chasse" class="${onglet === 'chasse' ? 'on' : ''}">Salle de ${esc(E.adv)}</button><button data-o="mer" class="${onglet === 'mer' ? 'on' : ''}">Ma salle</button></div>`;
   if (onglet === 'mer') {
     const l = E.advLog[choisi ?? E.advLog.length - 1];
-    return h + plateau({pieces: E.pieces, log: E.advLog, zones: true, chemin: l && l.t === 's' ? signal(carte(E.pieces), l.c).chemin : null}) + `<p class="aide">Ce que ${esc(E.adv)} a appris sur ta salle</p><div class="defile">${lignes(E.advLog, `${esc(E.adv)} n'a encore rien demandé.`)}</div>`;
+    return h + plateau({pieces: E.pieces, log: E.advLog, zones: true, chemin: l && l.t === 's' ? signal(carte(E.pieces), l.c).chemin : null}) + `<p class="aide">Ce que ${esc(E.adv)} a appris sur ta salle</p><div class="defile">${lignes(E.advLog, `${esc(E.adv)} n'a encore rien demandé.`)}<div class="pied"><button class="b" data-a="menu">Accueil</button><button class="b" data-a="regles">Règles</button></div></div>`;
   }
   const nb = Object.keys(hyp).length, colles = fautives(hyp), bad = nb === ORDRE.length && !colles.size ? dansLombre(hyp) : colles, l = choisi != null ? E.log[choisi] : null;
   let ch = null, info = '';
   if (l && l.t === 's' && nb) { const r = signal(carte(hyp), l.c), ok = memeEcho(r, l.r, E.complet); ch = r.chemin; info = ok ? 'Tes sculptures posées donnent bien cet écho.' : `Avec tes sculptures posées : sortie en ${r.s + 1}, ${r.t} s, ${nomLueur(r.c)}.`; }
   h += plateau({pieces: hyp, log: E.log, croix, bal: 'jeu', rouges: bad, chemin: ch}) + casier(hyp);
   const lib = occupe ? 'Envoi…' : !moi ? `Au tour de ${esc(E.adv)}` : cible == null ? (outil === 's' ? 'Choisis une balise' : 'Choisis une zone') : outil === 's' ? `Envoyer en ${cible + 1}` : 'Envoyer le drone';
-  h += `<div class="act"><button class="b x" data-a="outil" aria-label="Changer d'outil">⇄ ${outil === 's' ? 'Drone' : 'Rayon'}</button><button class="b p" data-a="envoyer" ${moi && !occupe && cible != null ? '' : 'disabled'}>${lib}</button><button class="b x" data-a="proposer" ${moi && !occupe && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>Proposer</button></div>`;
-  return h + `<div class="defile">${E.complet === false && E.log.some(l => l.t === 's' && l.r.c.length === 2) ? `<p class="aide">Partie commencée avant la mise à jour : un écho à deux couleurs peut en cacher d'autres, tant que ${esc(E.adv)} n'a pas rouvert le jeu.</p>` : ''}${info ? `<p class="aide">${info}</p>` : ''}${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}</div>`;
+  h += `<div class="act"><button class="b x" data-a="outil" aria-label="Changer d'outil">⇄ ${outil === 's' ? 'Drone' : 'Rayon'}</button><button class="b p" data-a="envoyer" ${moi && !occupe && !E.advParti && cible != null ? '' : 'disabled'}>${lib}</button><button class="b x" data-a="proposer" ${moi && !occupe && !E.advParti && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>Proposer</button></div>`;
+  return h + `<div class="defile">${E.complet === false && E.log.some(l => l.t === 's' && l.r.c.length === 2) ? `<p class="aide">Partie commencée avant la mise à jour : un écho à deux couleurs peut en cacher d'autres, tant que ${esc(E.adv)} n'a pas rouvert le jeu.</p>` : ''}${info ? `<p class="aide">${info}</p>` : ''}${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}<div class="pied"><button class="b" data-a="menu">Accueil</button><button class="b" data-a="regles">Règles</button></div></div>`;
 }
 function fin() {
   const g = E.gagnant, t = E.g != null ? 'Gagné !' : estSolo ? 'Trouvé !' : g === 2 ? 'Égalité !' : g === E.moi ? 'Gagné !' : 'Perdu…';
@@ -383,7 +390,7 @@ function fin() {
   const mer = onglet === 'mer';
   return tete(t, s) + (estSolo ? '' : `<div class="seg"><button data-o="chasse" class="${mer ? '' : 'on'}">Salle de ${esc(E.adv)}</button><button data-o="mer" class="${mer ? 'on' : ''}">Ma salle</button></div>`) +
     plateau({pieces: mer ? E.pieces : E.advPieces, log: mer ? E.advLog : E.log, chemin: (l => l && l.t === 's' ? signal(carte(mer ? E.pieces : E.advPieces), l.c).chemin : null)((mer ? E.advLog : E.log)[choisi])}) +
-    (E.g != null ? '<div class="act" style="padding-top:10px"><button class="b p" data-a="menu">Jouer à deux</button><button class="b" data-a="solo">Essayer sans aide</button></div><p class="aide">Voici la salle de l\'ordinateur. Touche une ligne pour revoir le trajet d\'un rayon.</p><div class="defile">' + lignes(E.log, '') + '</div>' : `<div class="act" style="padding-top:10px"><button class="b p large" data-a="${estSolo ? 'soloNeuf' : 'revanche'}" ${E.rev || occupe ? 'disabled' : ''}>${estSolo ? 'Nouvelle salle' : E.rev ? `En attente de ${esc(E.adv)}` : E.advRev ? `${esc(E.adv)} veut sa revanche : accepter` : 'Revanche'}</button></div><div class="defile">${lignes(mer ? E.advLog : E.log, '')}</div>`);
+    (E.g != null ? '<div class="act" style="padding-top:10px"><button class="b p" data-a="menu">Jouer à deux</button><button class="b" data-a="solo">Essayer sans aide</button></div><p class="aide">Voici la salle de l\'ordinateur. Touche une ligne pour revoir le trajet d\'un rayon.</p><div class="defile">' + lignes(E.log, '') + '</div>' : `<div class="act" style="padding-top:10px"><button class="b p large" data-a="${estSolo ? 'soloNeuf' : 'revanche'}" ${E.rev || E.advParti || occupe ? 'disabled' : ''}>${estSolo ? 'Nouvelle salle' : E.rev ? `En attente de ${esc(E.adv)}` : E.advRev ? `${esc(E.adv)} veut sa revanche : accepter` : 'Revanche'}</button></div><div class="defile">${lignes(mer ? E.advLog : E.log, '')}</div>`);
 }
 function regles() {
   const li = (k, t) => `<li>${vignette(k)}<span><b>${CREA[k].nom}</b> (${CREA[k].teinte}) : ${t}</span></li>`;
@@ -458,11 +465,18 @@ function guide() {
 const vraiNom = () => { const v = ($('#nom')?.value || lire('nom', '')).trim(); ecrire('nom', v); return v; };
 const remplace = () => lire('partie') && !confirme ? (confirme = true, toast('Une partie est en cours. Touche encore pour la quitter.'), setTimeout(() => confirme = false, 4000), true) : false;
 let confirme = false;
+async function quitter() {                         // prévient l'autre joueur, puis oublie la partie sur ce téléphone
+  const p = lire('partie'); if (!p) return;
+  try { await rpc('quitter', {p_code: p.code, p_jeton: p.jeton}); } catch (e) { if (e.message === 'RESEAU') throw e; }
+  ecrire('partie', null);
+}
 const envoi = (t, c, p, r) => estSolo ? Promise.resolve(solo.jouer(E, t, c, p, r)) : rpc('jouer', {...acces(), p_n: E.log.length, p_type: t, p_cible: c, p_pieces: p ?? null, p_rep: r ?? null});
 const ACT = {
   menu() { E = null; rendre(); }, regles, ferme: feuilleFerme,
-  creer() { const n = vraiNom(); if (!n) return toast("Écris d'abord ton prénom."); if (!remplace()) faire(async () => entrer(await rpc('creer', choixFormat() === 'G' ? {p_nom: n, p_format: 'G'} : {p_nom: n}))); },
-  rejoindre() { const n = vraiNom(), c = saisieCode.trim().toUpperCase(); if (!n) return toast("Écris d'abord ton prénom."); if (c.length !== 5) return toast('Le code a 5 lettres.'); if (!remplace()) faire(async () => { entrer(await rpc('rejoindre', {p_code: c, p_nom: n})); saisieCode = ''; }); },
+  creer() { const n = vraiNom(); if (!n) return toast("Écris d'abord ton prénom."); if (!remplace()) faire(async () => { await quitter(); entrer(await rpc('creer', choixFormat() === 'G' ? {p_nom: n, p_format: 'G'} : {p_nom: n})); }); },
+  rejoindre() { const n = vraiNom(), c = saisieCode.trim().toUpperCase(); if (!n) return toast("Écris d'abord ton prénom."); if (c.length !== 5) return toast('Le code a 5 lettres.'); if (!remplace()) faire(async () => { const avant = lire('partie'), r = await rpc('rejoindre', {p_code: c, p_nom: n}); if (avant) await quitter().catch(() => {}); entrer(r); saisieCode = ''; }); },
+  partir() { feuilleOuvre(`<h2>Quitter la partie à deux ?</h2><p>L'autre joueur sera prévenu, et vous ne pourrez plus la reprendre.</p><button class="b p large" data-a="partirOui">Quitter la partie</button><button class="b large" data-a="ferme">Continuer à jouer</button>`); },
+  partirOui() { feuilleFerme(); faire(async () => { await quitter(); E = null; toast('Partie quittée.'); }); },
   reprendre() { const p = lire('partie'); faire(async () => { try { entrer({jeton: p.jeton, etat: await rpc('etat', {p_code: p.code, p_jeton: p.jeton})}); } catch (e) { if (e.message !== 'RESEAU') ecrire('partie', null); throw e; } }); },
   async partager() { const u = location.origin + location.pathname + '#' + E.code, t = `Rejoins-moi sur Clairverre, code ${E.code}`; try { if (navigator.share) await navigator.share({text: t, url: u}); else { await navigator.clipboard.writeText(t + ' ' + u); toast('Invitation copiée'); } } catch {} },
   hasard() { doublon = null; mien = hasard(); noter(); rendre(); },
