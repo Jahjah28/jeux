@@ -129,8 +129,10 @@ function fautives(pieces) {            // sculptures qui dépassent, se chevauch
 // Balises numérotées dans le sens des aiguilles d'une montre depuis le coin en haut à gauche.
 const depart = i => i < LX ? [i, -1, 0, 1] : i < LX + LY ? [LX, i - LX, -1, 0] : i < 2 * LX + LY ? [2 * LX + LY - 1 - i, LY, 0, -1] : [-1, nbBal() - 1 - i, 1, 0];
 const sortie = (x, y, dx, dy) => dy < 0 ? x : dx > 0 ? LX + y : dy > 0 ? 2 * LX + LY - 1 - x : nbBal() - 1 - y;
-// La lueur de l'écho : anneau = première couleur rencontrée, cœur = dernière couleur découverte. Le voile efface ce qui précède.
-function lueur(ev) { let h = []; for (const k of ev) { const c = ton(k); if (c === 'V') h = ['V']; else if (!h.includes(c)) h.push(c); } return h.length > 1 ? h[0] + h.at(-1) : h.join(''); }
+// L'écho : toutes les couleurs touchées, toujours rangées dans l'ordre de la palette, donc sans dire laquelle vient d'abord.
+// Le voile efface ce qui précède.
+const PALETTE = 'BRPCMV', ranger = c => [...PALETTE].filter(k => c.includes(k)).join('');
+function lueur(ev) { let h = []; for (const k of ev) { const c = ton(k); if (c === 'V') h = ['V']; else h.push(c); } return ranger(h); }
 function signal(m, i) {
   let [x, y, dx, dy] = depart(i), t = 0; const ev = [], chemin = [[x, y]];
   for (;;) {                                        // le trajet est réversible : il ne peut pas tourner en rond
@@ -153,7 +155,14 @@ function dansLombre(pieces) {
 const drone = (m, i) => { const c = (i / (LX - 1) | 0) * LX + i % (LX - 1); return [0, 1, LX, LX + 1].filter(d => m[c + d]).length; };
 function reponses(pieces) {
   const m = carte(pieces);
-  return {s: Array.from({length: nbBal()}, (_, i) => { const {s, t, c} = signal(m, i); return {s, t, c}; }), d: Array.from({length: nbZones()}, (_, i) => drone(m, i))};
+  return {s: Array.from({length: nbBal()}, (_, i) => { const {s, t, c} = signal(m, i); return {s, t, c}; }), d: Array.from({length: nbZones()}, (_, i) => drone(m, i)), v: 2};   // v 2 : échos complets
+}
+// Avant la v 2, un écho ne gardait que deux couleurs : à comparer avec souplesse.
+const memeEcho = (r, l, complet) => r.s === l.s && r.t === l.t && (complet === false ? [...l.c].every(k => r.c.includes(k)) && l.c.length === Math.min(2, r.c.length) : r.c === l.c);
+function relire(e) {                                 // partie locale commencée avant la v 2 : ses échos sont recalculés
+  if (!e) return e; format(e.format);
+  for (const [log, p] of [[e.log, e.secret], [e.advLog, e.pieces]]) if (p) { const s = reponses(p).s; for (const l of log) if (l.t === 's') l.r = s[l.c]; }
+  return e;
 }
 // Contrôle d'une salle : existe-t-il une autre disposition donnant exactement les mêmes réponses à toutes les questions ?
 // Renvoie null si la solution est unique, sinon l'autre disposition. Limité en temps pour ne jamais bloquer le téléphone.
@@ -165,10 +174,12 @@ function autreSolution(pieces, ms = 4000, toutes = null) {
     for (let r = 0; r < TOURS[k]; r++) { const [w, h] = taille(k, r); for (let y = 0; y <= LY - h; y++) for (let x = 0; x <= LX - w; x++) {
       const p = {x, y, r}, c = cellules(k, p), z = c.flatMap(([a, b]) => zonesDe(a, b)); if (z.some(i => !dr[i])) continue;
       const m = poserSur({}, k, p);
-      if (sig.every((q, i) => { const a = q.c[0]; if (a === 'V') return true; if (!a) return !signal(m, i).vus.size; if (MEMES[a] !== k) return true; const n = signal(m, i); return q.c.length === 1 ? pareil(n, q) : n.c[0] === a; })) cand[k].push({p, c, z});
+      if (sig.every((q, i) => { return q.c && (q.c === 'V' || MEMES[q.c] !== k) || pareil(signal(m, i), q); })) cand[k].push({p, c, z});
     } } }
   const ordre = [...ORDRE].sort((a, b) => cand[a].length - cand[b].length), compte = dr.map(() => 0), pose = {}, m = {}; let autre = null, stop = false;
-  const partiel = () => sig.every((q, i) => { const a = q.c[0]; if (a === 'V') return true; if (!a) return !signal(m, i).vus.size; if (![...MEMES[a]].every(k => pose[k] || !ORDRE.includes(k))) return true; const n = signal(m, i); return q.c.length === 1 ? pareil(n, q) : ton([...n.vus][0]) === a; });
+  // Sans voile, un rayon ne touche que les sculptures de ses couleurs : une fois toutes posées, son trajet est entièrement connu.
+  const utiles = sig.map(q => [...ORDRE].filter(k => q.c.includes('V') || q.c.includes(ton(k))));
+  const partiel = () => sig.every((q, i) => { return utiles[i].some(k => !pose[k]) || pareil(signal(m, i), q); });
   (function essaie(d) {
     if (stop) return; if (Date.now() > fin) { stop = true; return; }
     if (d === ordre.length) { if (toutes && compte.every((n, i) => n === dr[i]) && sig.every((q, i) => pareil(signal(m, i), q))) toutes.push(1);
@@ -269,8 +280,12 @@ function recevoir(n) {
     if (a.phase === 'attente' && n.phase === 'pose') toast(`${n.adv} a rejoint la partie !`);
     if (n.advLog && a.advLog && n.advLog.length > a.advLog.length) { const c = n.advLog.at(-1); toast(c.t === 's' ? `${n.adv} : rayon en ${c.c + 1}, sortie en ${c.r.s + 1}` : c.t === 'd' ? `${n.adv} a envoyé un drone` : c.ok ? `${n.adv} a trouvé tes sculptures !` : `${n.adv} s'est trompé·e : tu joues deux fois`); }
   }
+  if (!estSolo && E.monComplet === false && E.pieces && completee !== E.code + E.manche) {   // table envoyée avant la v 2 : la compléter une fois
+    completee = E.code + E.manche; rpc('poser', {...acces(), p_pieces: E.pieces, p_rep: reponses(E.pieces)}).then(() => sonder(), () => { completee = ''; });
+  }
   if (drag) return; rendre();
 }
+let completee = '';
 async function faire(f) { if (occupe) return; occupe = true; rendre(); try { await f(); horsLigne = false; } catch (e) { toast(MSG[e.message] || 'Pas de connexion. Réessaie dans un instant.'); } occupe = false; rendre(); }
 const acces = () => ({p_code: E.code, p_jeton: jeton});
 async function sonder() {
@@ -297,10 +312,10 @@ function plateau({pieces = {}, bal = true, log = [], croix = {}, chemin, rouges 
   if (vise && vise[0] === 'd') h += `<rect class="vise" x="${vise[1] % (LX - 1) * 100 + 5}" y="${(vise[1] / (LX - 1) | 0) * 100 + 5}" width="190" height="190" rx="24" fill="#ffffff22" stroke="#f4f1ec" stroke-width="8" stroke-dasharray="20 14"/>`;
   if (cible != null && outil === 'd' && bal === 'jeu') h += `<rect class="selb" x="${cible % (LX - 1) * 100 + 5}" y="${(cible / (LX - 1) | 0) * 100 + 5}" width="190" height="190" rx="24" fill="#ffffff26" stroke="#f4f1ec" stroke-width="8"/>`;
   if (bal) for (let i = 0; i < nbBal(); i++) {
-    const [x, y] = posBalise(i), on = bal === 'jeu' && outil === 's' && cible === i, e = sel && sel.t === 's' && (sel.c === i || sel.r.s === i), lu = connus.get(i), [an, co] = couleurs(lu);
+    const [x, y] = posBalise(i), on = bal === 'jeu' && outil === 's' && cible === i, e = sel && sel.t === 's' && (sel.c === i || sel.r.s === i), lu = connus.get(i), [def, co] = bandes(lu);
     if (echo && (echo.c === i || echo.r.s === i)) h += `<circle class="puls" cx="${x}" cy="${y}" r="20" fill="none" stroke="${couleurs(echo.r.c)[0]}" stroke-width="9" style="animation-delay:${echo.c === i ? 0 : .5}s"/>`;
     if (vise && vise[0] === 's' && vise[1] === i) h += `<circle class="vise" cx="${x}" cy="${y}" r="44" fill="#f4f1ec55" stroke="#f4f1ec" stroke-width="7"/>`;
-    h += `<g data-b="${i}"><rect x="${x - 50}" y="${y - 50}" width="100" height="100" fill="#0000"/><circle cx="${x}" cy="${y}" r="${lu ? 28 : 31}" fill="${lu ? co : on ? '#f4f1ec' : lu === '' ? '#45413c' : '#121212'}" stroke="${on && !lu ? '#f4f1ec' : an}" stroke-width="${lu ? 9 : 4}"/>${on || e ? `<circle cx="${x}" cy="${y}" r="41" fill="none" stroke="#f4f1ec" stroke-width="6"/>` : ''}<text x="${x}" y="${y + 11}" font-size="31" font-weight="700" text-anchor="middle" fill="${lu || on ? '#161616' : '#f4f1ec'}">${i + 1}</text></g>`;
+    h += `<g data-b="${i}">${def}<rect x="${x - 50}" y="${y - 50}" width="100" height="100" fill="#0000"/><circle cx="${x}" cy="${y}" r="${lu ? 34 : 31}" fill="${lu ? co : on ? '#f4f1ec' : lu === '' ? '#45413c' : '#121212'}" stroke="${lu ? '#121212' : on ? '#f4f1ec' : '#6b655d'}" stroke-width="${lu ? 2 : 4}"/>${on || e ? `<circle cx="${x}" cy="${y}" r="41" fill="none" stroke="#f4f1ec" stroke-width="6"/>` : ''}<text x="${x}" y="${y + 11}" font-size="31" font-weight="700" text-anchor="middle" fill="${lu || on ? '#161616' : '#f4f1ec'}">${i + 1}</text></g>`;
   }
   return h + '<g id="drag"></g></svg>';
 }
@@ -332,9 +347,14 @@ function pose() {
   return tete('Cache tes sculptures', `Contre ${esc(E.adv)}${E.advPret ? ', déjà en place' : ''}`) + plateau({pieces: mien, rouges: doublon || (ombre.size ? ombre : bad)}) + casier(mien) +
     `<div class="act"><button class="b" data-a="hasard">Au hasard</button><button class="b p" data-a="pret" ${ok && !occupe ? '' : 'disabled'}>C'est prêt</button></div><p class="aide">${doublon ? 'Cette salle a deux solutions possibles, donc elle serait impossible à trouver à coup sûr. Bouge une sculpture en rouge.' : E.g != null && !bad.size && !ombre.size ? 'Commence par cacher tes cinq sculptures. Glisse-les sur le plateau et touche-les pour les tourner, ou choisis « Au hasard ». Puis touche « C\'est prêt ».' : ombre.size ? `Aucun rayon n'atteint ${[...ombre].map(nomArt).join(' ni ')}. Déplace une sculpture pour laisser passer la lumière.` : bad.size ? 'Les sculptures en rouge se touchent. Seuls les coins peuvent se toucher.' : 'Glisse une sculpture pour la déplacer, touche-la pour la tourner.'}</p>`;
 }
-const couleurs = c => c ? [CREA[c[0]].coul, CREA[c.at(-1)].coul] : ['#6b655d', '#121212'];
-const nomLueur = c => !c ? 'écho incolore' : c.length === 1 ? 'écho ' + CREA[c].teinte : `anneau ${CREA[c[0]].teinte}, cœur ${CREA[c[1]].teinte}`;
-const bulle = c => { const [a, b] = couleurs(c); return `<svg viewBox="0 0 40 40" class="bulle"><circle cx="20" cy="20" r="15.5" fill="${b}"/><circle cx="20" cy="20" r="17" fill="none" stroke="${a}" stroke-width="6"/></svg>`; };
+const couleurs = c => c ? [...ranger(c)].map(k => CREA[k].coul) : ['#6b655d'];
+const nomLueur = c => !c ? 'écho incolore' : 'écho ' + [...ranger(c)].map(k => CREA[k].teinte).join(', ').replace(/, (?=[^,]*$)/, ' et ');
+let nDeg = 0;                                     // parts égales, toujours dans l'ordre de la palette
+function bandes(c) {
+  const l = couleurs(c), n = l.length; if (n === 1) return ['', l[0]];
+  const id = 'e' + ++nDeg; return [`<linearGradient id="${id}">${l.map((x, i) => `<stop offset="${i / n}" stop-color="${x}"/><stop offset="${(i + 1) / n}" stop-color="${x}"/>`).join('')}</linearGradient>`, `url(#${id})`];
+}
+const bulle = c => { const [def, f] = bandes(c); return `<svg viewBox="0 0 40 40" class="bulle">${def}<circle cx="20" cy="20" r="18" fill="${c ? f : 'none'}" stroke="${c ? '#121212' : '#6b655d'}" stroke-width="${c ? 1 : 4}"/></svg>`; };
 function lignes(log, qui) {
   return log.map((l, i) => [l, i]).reverse().map(([l, i]) => `<button class="ligne ${choisi === i ? 'on' : ''}" data-l="${i}"><span class="n">${i + 1}</span>` + (l.t === 's'
     ? `<span class="q">${l.c + 1} → ${l.r.s + 1}<small>${l.r.t} s${l.r.s === l.c ? ', revenu au départ' : ''}, ${nomLueur(l.r.c)}</small></span>${bulle(l.r.c)}`
@@ -351,11 +371,11 @@ function jeu() {
   }
   const nb = Object.keys(hyp).length, colles = fautives(hyp), bad = nb === ORDRE.length && !colles.size ? dansLombre(hyp) : colles, l = choisi != null ? E.log[choisi] : null;
   let ch = null, info = '';
-  if (l && l.t === 's' && nb) { const r = signal(carte(hyp), l.c), ok = r.s === l.r.s && r.t === l.r.t && r.c === l.r.c; ch = r.chemin; info = ok ? 'Tes sculptures posées donnent bien cet écho.' : `Avec tes sculptures posées : sortie en ${r.s + 1}, ${r.t} s, ${nomLueur(r.c)}.`; }
+  if (l && l.t === 's' && nb) { const r = signal(carte(hyp), l.c), ok = memeEcho(r, l.r, E.complet); ch = r.chemin; info = ok ? 'Tes sculptures posées donnent bien cet écho.' : `Avec tes sculptures posées : sortie en ${r.s + 1}, ${r.t} s, ${nomLueur(r.c)}.`; }
   h += plateau({pieces: hyp, log: E.log, croix, bal: 'jeu', rouges: bad, chemin: ch}) + casier(hyp);
   const lib = occupe ? 'Envoi…' : !moi ? `Au tour de ${esc(E.adv)}` : cible == null ? (outil === 's' ? 'Choisis une balise' : 'Choisis une zone') : outil === 's' ? `Envoyer en ${cible + 1}` : 'Envoyer le drone';
   h += `<div class="act"><button class="b x" data-a="outil" aria-label="Changer d'outil">⇄ ${outil === 's' ? 'Drone' : 'Rayon'}</button><button class="b p" data-a="envoyer" ${moi && !occupe && cible != null ? '' : 'disabled'}>${lib}</button><button class="b x" data-a="proposer" ${moi && !occupe && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>Proposer</button></div>`;
-  return h + `<div class="defile">${info ? `<p class="aide">${info}</p>` : ''}${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}</div>`;
+  return h + `<div class="defile">${E.complet === false && E.log.some(l => l.t === 's' && l.r.c.length === 2) ? `<p class="aide">Partie commencée avant la mise à jour : un écho à deux couleurs peut en cacher d'autres, tant que ${esc(E.adv)} n'a pas rouvert le jeu.</p>` : ''}${info ? `<p class="aide">${info}</p>` : ''}${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}</div>`;
 }
 function fin() {
   const g = E.gagnant, t = E.g != null ? 'Gagné !' : estSolo ? 'Trouvé !' : g === 2 ? 'Égalité !' : g === E.moi ? 'Gagné !' : 'Perdu…';
@@ -368,13 +388,13 @@ function fin() {
 function regles() {
   const li = (k, t) => `<li>${vignette(k)}<span><b>${CREA[k].nom}</b> (${CREA[k].teinte}) : ${t}</span></li>`;
   feuilleOuvre(`<h2>Règles</h2><p>Chacun cache ses sculptures dans sa salle : cinq dans la salle normale, sept dans la grande. Le premier qui retrouve toutes celles de l'autre gagne.</p>
-  <h3>À ton tour, une seule action</h3><p><b>Rayon.</b> Choisis une balise du bord. Le rayon file tout droit, et on t'annonce la balise de sortie, la durée du trajet et la couleur de l'écho. Une case traversée prend 1 seconde.</p><p><b>Couleur de l'écho.</b> Chaque sculpture teinte la lumière. L'<b>anneau</b> de la bulle prend la couleur de la première sculpture rencontrée, son <b>cœur</b> celle de la dernière découverte en route. Une seule couleur veut dire une seule sculpture, une bulle vide aucune.</p><p style="display:flex;gap:10px;align-items:center"><span class="ligne" style="width:auto;border:0">${bulle('CP')}</span>D'abord le crochet, puis le paravent en dernier.</p><p><b>Drone.</b> Il survole un carré de 4 cases et dit combien sont occupées.</p><p><b>Proposer.</b> Quand toutes tes sculptures sont posées, tente ta solution. Si elle est fausse, tu apprends combien sont bien placées, mais tu passes ton prochain tour.</p>
+  <h3>À ton tour, une seule action</h3><p><b>Rayon.</b> Choisis une balise du bord. Le rayon file tout droit, et on t'annonce la balise de sortie, la durée du trajet et la couleur de l'écho. Une case traversée prend 1 seconde.</p><p><b>Couleur de l'écho.</b> Chaque sculpture teinte la lumière. La balise et la bulle montrent <b>toutes les couleurs touchées</b> pendant le trajet, en parts égales. Elles sont <b>toujours rangées dans le même ordre</b> : leur place ne dit pas laquelle a été touchée en premier. Une bulle vide veut dire qu'il n'a rien touché.</p><p style="display:flex;gap:10px;align-items:center"><span class="ligne" style="width:auto;border:0">${bulle('CPB')}</span>L'équerre, le paravent et le crochet ont été touchés, sans qu'on sache dans quel ordre.</p><p><b>Drone.</b> Il survole un carré de 4 cases et dit combien sont occupées.</p><p><b>Proposer.</b> Quand toutes tes sculptures sont posées, tente ta solution. Si elle est fausse, tu apprends combien sont bien placées, mais tu passes ton prochain tour.</p>
   <h3>Les sculptures</h3><ul>${li('B', 'deux blocs et une lame.')}${li('R', 'une lame entre deux blocs.')}${li('P', 'trois lames en zigzag.')}${li('C', 'une lame et un bloc.')}${li('M', 'le rayon le traverse, mais perd 3 secondes à chaque passage.')}</ul>
-  <h3>En plus dans la Grande salle</h3><ul>${li('V', 'le rayon le traverse, mais il efface toutes les couleurs prises avant.')}${li('F', 'le rayon entre par un bout et ressort par l\'autre, dans le même sens. Le fil entre les deux ne gêne pas la lumière.')}</ul>
+  <h3>En plus dans la Grande salle</h3><ul>${li('V', 'le rayon le traverse, mais il efface toutes les couleurs prises avant. L\'écho contient alors du nacre.')}${li('F', 'le rayon entre par un bout et ressort par l\'autre, dans le même sens. Le fil entre les deux ne gêne pas la lumière.')}</ul>
   <p><b>Attention, deux sculptures sont glacier</b> : la passerelle et la fibre. Un écho glacier peut venir de l'une, de l'autre ou des deux, et elles ne comptent que pour une seule couleur dans la bulle.</p>
   <p>Un <b>bloc</b> renvoie le rayon d'où il vient. Une <b>lame en biais</b> le fait tourner d'un quart de tour. Deux sculptures ne se touchent jamais, sauf par un coin.</p><p><b>Règle de la lumière.</b> Chaque sculpture doit pouvoir être touchée par au moins un rayon envoyé du bord, rebonds compris. Le jeu le vérifie pour toi, et il refuse aussi une salle qui aurait deux solutions.</p>
   <h3>Fin de partie</h3><p>Si le joueur qui a commencé trouve le premier, l'autre a une dernière chance de proposer. S'il réussit aussi, c'est l'égalité.</p>
-  <h3>Astuces</h3><p>Touche une case vide pour la marquer d'une croix. Touche une ligne du journal pour comparer cet écho avec les sculptures que tu as posées.</p><button class="b p large" data-a="ferme">Compris</button>`);
+  <h3>Astuces</h3><p>Les rayons ne suffisent pas toujours : quand deux placements restent possibles, un drone les départage. Touche une case vide pour la marquer d'une croix. Touche une ligne du journal pour comparer cet écho avec les sculptures que tu as posées.</p><button class="b p large" data-a="ferme">Compris</button>`);
 }
 
 /* ===== Partie guidée : une vraie partie contre un ordinateur bienveillant, qui ne propose jamais =====
@@ -389,7 +409,7 @@ const ETAPES = [
     r: 'Entré en <b>2</b>, sorti en <b>30</b> : le rayon a <b>tourné</b>. Une lame en biais se trouve là où les deux lignes se croisent.</p><p>L\'écho est <b>corail</b>, la couleur du paravent.'},
   {k: 'P', de: [1], t: 'Pose le <b>paravent</b> pour que sa première lame, à gauche, soit au coude du rayon. Il est à plat : sa deuxième lame est à droite de la première.'},
   {q: ['s', 2], t: 'Voyons ce qu\'il y a autour. Envoie un rayon en <b>3</b>.',
-    r: 'Il est <b>revenu au départ</b>, donc il a frappé un <b>bloc</b>.</p><p>La balise 3 a pris deux couleurs. Le <b>tour corail</b> : le paravent d\'abord. Le <b>cœur glacier</b> : puis la passerelle, dont un bloc est tout en haut.'},
+    r: 'Il est <b>revenu au départ</b>, donc il a frappé un <b>bloc</b>.</p><p>L\'écho est <b>glacier et corail</b> : il a touché la passerelle et le paravent. Il ne dit jamais dans quel ordre, mais le paravent n\'a pas de bloc. C\'est donc un <b>bloc de la passerelle</b> qui a renvoyé le rayon, tout en haut.'},
   {q: ['s', 19], t: 'Il reste à savoir où est l\'autre bloc de la passerelle. Envoie un rayon en <b>20</b>.',
     r: '<b>16 s</b> aller et retour, donc 8 cases à l\'aller. Il est monté jusqu\'en haut, a tourné sur une lame, puis frappé un bloc juste à côté.</p><p>Tout est <b>glacier</b> : c\'est encore la passerelle.'},
   {k: 'R', de: [2, 19], t: 'Pose la <b>passerelle</b> tout en haut : sa lame au bout du rayon 20, son premier bloc au bout du rayon 3.'},
@@ -446,7 +466,7 @@ const ACT = {
   reprendre() { const p = lire('partie'); faire(async () => { try { entrer({jeton: p.jeton, etat: await rpc('etat', {p_code: p.code, p_jeton: p.jeton})}); } catch (e) { if (e.message !== 'RESEAU') ecrire('partie', null); throw e; } }); },
   async partager() { const u = location.origin + location.pathname + '#' + E.code, t = `Rejoins-moi sur Clairverre, code ${E.code}`; try { if (navigator.share) await navigator.share({text: t, url: u}); else { await navigator.clipboard.writeText(t + ' ' + u); toast('Invitation copiée'); } } catch {} },
   hasard() { doublon = null; mien = hasard(); noter(); rendre(); },
-  guide() { estSolo = true; jeton = null; E = null; recevoir(lire('guide') || guideNeuf()); },
+  guide() { estSolo = true; jeton = null; E = null; recevoir(relire(lire('guide')) || guideNeuf()); },
   suite() { const e = structuredClone(E), p = ETAPES[e.g]; if (p.q) tourOrdinateur(e); e.g++; e.fait = false; cible = null; recevoir(e); },
   montre() { const k = etape()?.k; if (k) { hyp[k] = {...E.secret[k]}; noter(); rendre(); } },
   pret() { const autre = autreSolution(mien); if (autre) { doublon = new Set([...ORDRE].filter(k => !memePose(mien[k], autre[k]))); return rendre(); }
@@ -456,7 +476,7 @@ const ACT = {
   proposer() { feuilleOuvre(`<h2>Proposer cette solution ?</h2><p>${estSolo ? 'Une erreur coûte 3 coups.' : E.dernier ? "C'est ta dernière chance : juste, c'est l'égalité." : 'Si elle est fausse, tu passes ton prochain tour.'}</p><button class="b p large" data-a="oui">Proposer</button><button class="b large" data-a="ferme">Pas encore</button>`); },
   oui() { feuilleFerme(); const p = structuredClone(hyp); faire(async () => { recevoir(await envoi('p', null, p, reponses(p))); const l = E.log.at(-1); if (E.phase === 'jeu') toast(l.ok ? `Trouvé ! ${E.adv} a une dernière chance.` : `Raté : ${l.r} bien placée${l.r > 1 ? 's' : ''} sur ${ORDRE.length}`); }); },
   revanche() { faire(async () => recevoir(await rpc('revanche', acces()))); },
-  solo() { estSolo = true; jeton = null; const f = choixFormat(), s = lire(f === 'G' ? 'soloG' : 'solo'); E = null; recevoir(s && s.phase === 'jeu' ? s : solo.neuf(f)); },
+  solo() { estSolo = true; jeton = null; const f = choixFormat(), s = lire(f === 'G' ? 'soloG' : 'solo'); E = null; recevoir(s && s.phase === 'jeu' ? relire(s) : solo.neuf(f)); },
   soloNeuf() { recevoir(solo.neuf(E.format)); }
 };
 document.addEventListener('click', e => {
