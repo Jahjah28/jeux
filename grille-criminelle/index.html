@@ -545,7 +545,7 @@ function clueText(cl, P) {
     case 'rowp1': return `${a} était dans la rangée juste au sud de celle ${deB}.`;
     case 'colm1': return `${a} était dans la colonne juste à l'ouest de celle ${deB}.`;
     case 'colp1': return `${a} était dans la colonne juste à l'est de celle ${deB}.`;
-    case 'diag': return `${a} et ${b} se touchaient en diagonale.`;
+    case 'diag': return `${a} et ${b} se touchaient en diagonale (dans la même pièce ou non).`;
   }
   return '';
 }
@@ -2252,7 +2252,7 @@ function openRules() {
       <li>Le <b>nord</b> est en haut, l'<b>ouest</b> à gauche. Les rangées se comptent depuis le haut, les colonnes depuis la gauche.</li>
       <li>« À côté » = case voisine par un côté (pas en diagonale), dans la même pièce : on n'est pas « à côté » d'un objet de l'autre côté d'un mur.</li>
       <li>« Juste au nord de B » = dans la rangée située juste au-dessus de celle de B (forcément une autre colonne).</li>
-      <li>« Voisins en diagonale » = cases qui se touchent par un coin.</li>
+      <li>« Se touchaient en diagonale » = cases qui se touchent par un coin, dans la même pièce ou non (même de part et d'autre d'un mur).</li>
       <li>« Seul dans sa pièce » = aucune autre personne, victime comprise, dans cette pièce.</li>
       <li>Un témoignage respecté se grise, un témoignage contredit passe en rouge.</li></ul>
     <h3>Le coupable</h3>
