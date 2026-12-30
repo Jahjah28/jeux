@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<!-- Grille Criminelle : jeu de déduction « meurtre + sudoku ». Un seul fichier, hors ligne, sans pub ni compte. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grille Criminelle">
+<meta name="application-name" content="Grille Criminelle">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAglklEQVR4nO2daYxc13Xn/+fe+9aq6uqNTVJiN2mukkUtI1uWZMurrMiWMALGY1ge25kxkFFgTMZ2kGA2DwaxAWNgIIiTD0Ecx8nMxJpkMo5jYxTbcbR5ixYvWkgtpCUuokhJpJq91/K2e898eNVbdVezq/tVtbv1fmgIFFn16vZ7/7r33HPPQj1FHzk5yyE2egA5v7rk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpSS6OnJbk4shpiercpYk6d+2ceZg7deUOiiNJOjbqnFkYkII69D3slDiIUC4pIoCBfArpEAwQaoFJEu6EPrIXBxGShMsl9Zdf3F8uqURzro0OYRgFV3zmS6cfPTJT9KUxGU/VnZ05enuUTpgBNllNINywZTJfsghCgADDyPomN37zDK9KgBTQBkVPKEUdMjs6a3MkmuOEHRuOm9EvQMSamVlIAWp9vwnU+M8cbLDS65lRr7MxcG12rIytPM1ghspoa0iERKMWkjGIE96UBmlqcLg2HX8xOfbL2Laz0Aez2+sKS9XHamyWTEbMIBKAYQ4Na2aTjgSQBFsIi8gAzAzC3JvT2cK2cMvbnZ4CnjhhPXVKuVZm8wcDg35iS75QUWbdaywR4gSXDZj3XxtFcWe3hB0UBwA2sF0c+2X8f75Z7ymRMeu/IPftde2CGD0WsOYmcQjAALVEF5Qc8dxhzx2wLQBVrU/VgrP1cCyKPSksQXrBgyeC1igW6Ya32G4fnjihvvIPXl+R9bpHm2IYV20Lio5+8lV3/YajIFRCuvlQ/MF/FoYdNuc6Kw4AzLBtKpeoWMxEHCj6sDwERWK9aOaQRHVtLEEf6B+4fah/2HMsEoIaY0iYL0bxj8YmHxgdH4+SXiX17DyWiqNQICIww7W5r8i9hSzFUfS5YKO3wEmznttGECyFote5xWSejosDADO0gTHIRBxm9mfhsiKJpmO9t+DeM3LZFSU/NCZIuM4NTwsBRNQj1Ud2Dr27v/frZy88Mj5ZVMowAyBaNLZ0tOlPJhhuXF8bLJns2oapcTO7QDfE0WkkoZLoA0Xvcwd2l5ScipPULdTkG0qYp+KkrNTv7tvlS/GPr4/3WDLzjclWYtOLQxDq2uwteJ87sNuVopJo2WJZJ0ASRYZj5k/tuUwzP3xxoqhkLo9WbPqDN8NQJO4Z2VlSMtSmlTLmEARmhIY/Obxj2HNDzZR7cFuwucUhiaqJvmWgfEXJX2HOaEIQYmNKlrprx2DEJpdGKzazOAiauaDk7UN9kWlvApBEtUTf1Nez1/eC7lh3m5BNLA4CQmNGPHfYdSNjRJszQMJcUvJwT2EN732DsLnFoZmHPccWwqxp22+YRzx3E9+CDrO57wwDg44taC1nWgQywKCtJHXq4Gqzs7nFgfSgZF1vz2ogW5DNLQ4CalrzWt2OBNR07gZryeYWhyB6qRbEzGsIlGOwJHqpHiTckTCqLcAmFocBbKJz9XAsihRRuxOAIIqMeaFSU7nN0YJNLA4wLCHGovhHY1OebG/DohmeFM9MV5+fqXpS5NpYls0sDsAwu1I8MDp+IYwcKVZvPqSBSPddGDOMPAC6FZtbHAzYQoxFydfPXrCJiLAaZ6dm7rXUdy6MHZma8ZXg7ONRtwibWxwANHNRiUfGJ7/y0qsFKRSRbr2+GGbD6LOt710Yu/fc+YLMj+xXYtMf2SMNtVLy/tfHNfMnR3b2WKqaaM1pDF0j8JsBQeQrCeBbr47ee+68Izb9F6PTbAVxADCMHks9fHHixWr9rh2DN/X1lC2VzhMAiCCJQsNHpir3nb94ZLpSkBIdSG/YYmwRcaCxvqjzYfTHp89974J3uFQY8d0BSwGoanOmHrxQqT0/U02nmXw1WQ1bRxwADLNN5Ch1rh6erNYlkZhNgEoMW4JcIYhobad0b0C2lDgAMMDMtiRXqoUSIAkGDPNqzmLyrW1KV8TBYMOcxouv80qz6wGnBkWLx8iAWb1FQVg4NmYkTHP2yvrRs3tlw9Ccwf5QM3VnWeywOAjGGLfX7d/nFLxsAuqVqwCUd5ezsifTvBXfgxDQBoMFfXioXvQ4wwAxzzIEHBwI1z9kIgQRjZRNm7Fva6HzMwdDWMLyhZWROFIsz8rqUgQIA8sFKGbAlly0dcHOcrTpQ/TtDK5IBAl4agskNTGEFPWx+uixepBNxhuXd5ctzxo/Mb40HXJtpDNHUCCji0rgfEU9+aqbbcbbwYHQt82zF7z1D1kQqiGpYiIpxmZPhwTAzKyZdUY2BwMAa85KHCCwBuvZj2AkTAlDZ/TdnB0yNGPlXFmCWJjhnd65JneMABKmrMa2Mt3ardDsz/qvk+0Fl7tUhtfG6oZMJJiNSeows7UBiEhIIW2SipnnQtayHdvKbLWt7OaDBNgk4Yy0C/62g07fLqswCLAOa8HEmXDybFwdE8oV0uL1T7xtkotjIyGSOqkLofoP3dZ/5e1O7zBJi4QEADZskrgyNnnyR+PHH4hr49IuZLAwt0Mujg2DhNRhxR3Ye9nb7/G3X2GSkJPI6KixghARSPm9Q9d/tPfAey/87OuTpx5RThGrikrIhlwcGwRJHVa8bQd23/Y56ZaS+hSRSAWx0KBgkyT1KeWWd73vd4Xtjx//R9vr6dqJYS6OjYCEievewN7dt31OWK4OK42lZLmXkpCsI9bxZe/4FBs9deJhUKk7w8xjGjYCNkKqnTffI92SScLWypiFBMCchDtu/KTbO8xJ2J3KALk4ug2R1FG1vO8Wf8cVK84ZTW8TRsfKLQ1efZfREagbDy4XR9fhRNqFvkO3cxK1lW5DQuqw1rPnJm9gr0mCLtSWz8XRVYiESSK3f8TtGzZJ2xMAm0Q6xcLOw2t47xrIxdFlyBjt9A4LZa/NqcVsnL6RfFnZorCxC4OpjdnuW9NqmHZhgIToQg54Lo4NYJ2ZMl1LtMnF0X1IRzXwmjsFzL294+Ti6DJMQgbjL7GJ11IZgJmECMbPsNH5bmWrwcxC2eHkuagyRlK1a3YQCU6i+usvkFS5zbH1YJJWXBmbOvkjYbUZp8pa2F7ltWer558XyuvCCW0ujm7DxgjbHT/+QDRzQSinnWdMYIw9ex/YdKfaTC6O7sNC2klt7MLPvk7KbmRGXPI9Riuvd+y578y8ckTYfncCf3JxbABstLCLk6ceefWfviLsAgnFRrd8MRuwsfy+see+d/7n90rb71rIT35kv0GwkU5x/Nj9bPTOGz+p3B4dVdM9yHxDOGYiIW0fjNEj3zr/83uFcrqZj5eLY+Ngo9yeiRcfro++OHj1XT27b1JeeUFiIJGQnISVV45cfOa+yitHpF0AsA4HSdvk4sgYmg21mLMZiSEEBEGkbQkXODiZtbKL0fT5cz/+Y2/ge4Wdh93+EVUYAMNE1WD8TG30her552GMdIpdDiBF18RB1PhZ94VmY/OzC9FfOrb2RssAIU3nTwySBLGmtN1TimFUfBIuqiFBQAkoASKYNCWFjVC2sJxw6lwwdhIkKa0qw8wmIWFJy200k6IFY8vg9740XWrjlWhonU0bL20gDHSahpRdxptemNSkkeg22ngxI4yJgR6Pe0t82UBiK+zfqZVIs/6xrZiMTbIqxq9OyqmKmKqRNnAsTl+QagRkk+UC8x0tIcmAjTYLfWWC2hvbeuhKA0ALpQIVCtk0APQ9WC6CQnMDwDXTaADoNxoAOhbKPvf4q0qHTNuOOhaufVN81Uhy6PKkv8g9vhECSs6PTjMSTYKqM3WarokTr8ljZ9WTJ9VEhaSYe/K8mshyQVASvrv5c2WFRD3gW95u3/BWm1boEdzmNYHYmGK2Z5NE8D2aqeOOt4bvuzZqdaC+dFZnwJLoLxkCogSJoXQWWfj00nWQQbbCjl4zPKjff200VaNqQE3dPAxfwi2e3kUlOVrL4Ux7dHzmMAYln4Z6KSsrWxtmQJHIduFlxkydjUGPT0MOltb+YIYQMIx60FwAhhnTNQIg0j7YtDjjdZZ0momSxhqkBHoLzUJwHbIkzVa7W26cAAGJpmrQ8bmjw02HGa5NT51OnnpJu1YGVaQZ3G87lhCjYdC6dkvbpEvDB65VPQXx3Mno2Kloaf9sKVAP2VJ049XuYK/Ui/oWQ67Om5iKhuaKUS1wfQmBIOQf/KI+NmWKHpkW1WcIiDWG+uXN1zhRS89ZNnRcHI6FI2fMVx+K+guULFlSGzMjzfYGRhrKslIh0UMlp6jE0ak4af31agsBxAZlj977ZuXadOx09Df3z/QUxJyFREREmKmZfZdbn7iz1N8jjFlVLf3GZMlAi/3Fwosww3XoyjfZ33ig8viRwPdILFe+TBBqIV970LnlOrfT2W/dMEgdC30FKvu0yMQTBMMcaxiTVlgiIggiJaEEDJZd9A2j6KGgUI4puwoMSAx6vIZBaltULojirDjSbpK1kO96V+Hu24ueI2pBy0cylw1PBCGwwNiE1qnTc6VNsjG4fEj9h3/dd//jtW89VAFgKdHU80MQlGLf6cZmtnsdqed7PBOBmWsRuZba2S+3lUWPD2YO4+T1ST06baZrZFtQAktKX2Xb3TmFsKj/9ML+2YIQJYgS/vU7S7e+za+HplIzS4vbppoQArZFtkXGsDGo1E2cNIqsC0EFH0qQlJQkHCWs9bx3ZH4khDDiAHz7zf7IDvUn/3dqpm58Z/GXKu1IvaXqc8whiMOElHCv3+u+Zb/c1kNKzn6VGNro6Vp49Ezw5CkzUyPP7tJtWH6kCGMueOK37i5fc8Cu1A0BTcpIZeHYZCmqBebcheSFM9HZC8nEtBmf0vWQhYAx3Nc3sH3AMvHE5UNy/4g1vF2VfGEYQZiWVp6/YGrMTlfNwRHrP/9G359/a+rkuaTgZeAFWAPdFYcgDmK1o6/4wevVrkEkmmPN8QKziiCKnv+ew+61e6oPHQ2fe3mj9EGEOEHBE5/+V+WDI/Z01Sw1OY2BY5NSdO58/IvnwyePh6MTulo3QhARlIQgAsDMloNqQKOj4WNHjetQX0m+ea990zXuvl2WFKiFTIvtDylQDXh7n/ztj/f90V9NvvRq7DoboI8uikMQ12J1WX/PR98pPJtrwfJu6sRwHIqCW/rQzeRYwRMnyHe6rA8iAlOUmH//0fLBEXuqYtTinEXDEISiL868Fj/409ovngurgbEUWYpKhdT53bAw0mgNKWDZ8D0CC8MYn9Y/+Hn9J0/Vr3yT/Ws3+VfttxONOOaF01IqGs+h37q7/MWvjc9UjW11qcLkHF07WyGOErWjr+ej7xS24iBunqDnXwoQcaKhTfHOt7Ix4dOnuzx/EKEeml+/s3T1fnu62qwMbeDapA1/++HK9x+t1UP2XSr6Il1imr/fjMYRCsOYhrlqKbItMOO5k9GzJ6ObrnY//P5if1lU6ywX6yOMuFwU/+4j5S//70ltWt6zDtGtT2MmKYofvF54Nse62RJbSmq0RknxtuvktjJi3bUwBilQqZl3Xe/deqNfDbhpNTEGRY9GJ/SX7538u4cqRCj6lP796r04c0LxHPIdevRI8N//YvyZF6OST7zYQyoE6iEf2m3ffXuxHna7s3pXxCHIBLF91W61a5CD6NLKSCGCNuTZ3k2HOOlGJH76mUHIe3dZd99erAfND8MwCh4dPRF96X9OvPByXC4KYF2niYZhGCWfZqrmj/568vuP1lynsaOeQwpMV8173uK/561+tc7dnDy68VFsWLiW95a9nOj2kjwFcRA7V1yutvch0h0/SwCMgVL0iTuKnkN6sSCNQcGlHz5R/8N7J4OQfZeyOhrVBkqRa9O935259zszttX8axIhCM1HbitePiSjuDtfE6Ab4iAg1nKorLb1Ik7aXh0Mk+dYbxripP33tklqatx42DkwYteCRd9RbVDw6JkT0V/eN+M6JGWW9Y0xuyXuLYn7H6/9/Y+rJV8sVB4RYo2iLz7wjkIY8ypn3vXThZmDYIwcLEOJtZyjEsAsh8pd+L6k8/lgX3M1FcNwbXrtov7zb0/bVvO0nyFao1wU9/2w+tgzQZM+pEC1bm6+xr3mQLNwO0dXlhVm0eOv/ekyi5IHsSZttU+y+DQrdVJpg/913/R01ajOZ5opRX/13ZlXRhPXXrR3ZYaUuP1mv2tmR56a0EyThtnAd8U/PFJ9/lRUcDvuiWKGrTBVNX/z/RksPvYXAvWAr9xr799lBWE3FpcuiYODaD3fOA7i7uSVN38uw7HpzGvx9x+pFX3RHR9lat88/cvw0aNBwVv0ocxQEjde7WrTDbO0C+JgEkK/PrVM/Myq3g003m46apDyciFYzFCSHvxpLT0l6Zo808PhBx+vVQOz8HOJEMU4vM/pLYokoyjJFei8OBhQUl+cMlPV1YbELISAJInPXoSUnXs4aVyBtdieYIZj49zr8S+eC32XupkYMDdjPXU89F3B85EliBMe7BP7hq0w4k7v7buxrJASeroWPHOGbKu9LSAzOVb00mh8dpRstZr2bGtACIQJXz0iBwpioSeWGZYS6blJN6eN2Y+HFPT40SBe3IaDGYJw3SEHne620iWbwzDZVvDkKTNZaf56XhJG/fFfdvpghYE372o6jIcQqAXmyWOhtbZN+PowDMemEy/Hr44mtjV/A9KEl/6yECKDsMuV6ZJBSkqamVr1oaON6I3V/FrGiIJb/9kL8anz5FidM0i1RskVB3eKSM/7DwxgKVwY16OT2lIbE1UiBOqROf1KbKnmx9SdvJVu7VaMIdcOn3u58t1fkKMgl4nymscwmEXRq//8xepDRzuqDAISRo+LvqYQV4ZtiRfORNX6MqFfXYIB0HMnI2amxTdg62S8NWAmzw6eOAFjCrddR77DQdSQyPw6DxDItcCoPXKs+tBRslZX/XmtECFJeGef7PEoiOfPBNPYwbPnkw3seM+AknR+TFcDlnKNu7310N1IMMPkO8HTp+NXxr2bDjlX7CLfWRCVC5BAoqNT5+uPz64mnYcBW0E23XiCMTwxbYhoA3veS4GZqgkjLngE083yC8AGxJAaJs/WE5XK3/8s+PmL1u5tcqhX9ngATBDp16fic2PxmdF0munCUk+ExGDfdqEkMTe+m2m0cLXO41NaSdoobXDDKOaLk7pctBLd8e1JExtRgsEwKQlLJqNTyWvjjTB+zMZ9K0G2lb6sayNaYvA1PAr1rnipVyAdRnec5UvZoPoczGAIS8FWwIIMFQIYHfJnrDSc5f5yTrQbSzalK9ZEV/JWgLQ1fPNc0L4IzKxwDLPJIuONGIZbqtEYZuZlPeurZ+7qjWu1//aNOFYCuiAObUy/bR8q2cWM2pW7UgLYVyxmcs+kwIzEgItFucsEAIKor2/AciDlerfSSlkAyuWBdt+YZkjYNjij3M+26Hw6JGAJUVCioLIo3jJrsPsymy0uEWDh4oRJjKaF+1iNgoft/VYlICsjP4tl2e2NDdAG5SK29cZx54/ZltJxcSghRoPgmam4HGcQdGmY9xUKvlLHZmZWqFOwegShGrIzoQTsphoRUpJJJkZHw4K7roQRZi6XByzLHh+/0NZsR4QkwUCvsFQvM4G34laWgYRZZ9Edfs7m0MyZiIMZJPj8lJ4J2FY052hKD+sv3y6TI4YhFlViWVK8ZeUnvmabg4AwNtt6VdEXQbiqvP5s6VZSU0bl3WjBHzKqFwdL0FQN03XsKGO+4gUhSfjAsO058+dbQsAYBDFr3XjkRBCCbEVKLh8Rsi4IzDi4x5aCmLeuOH5lYUAKTNX51AU9PGCFs+fjBEQJ79qu+nrk+LRxLGiDSt34jti/w941oPpLEoxayC9fjF8Zi8dmtGcLlYVdNT82hq3o4IillxQU6FyQ80Le6OJAeghu+Pir/L6r5ivAplXkSr64cq/94yfqIUESve/qwq3XFnYNWNZ8PUgkmsdn9E+O1R5+pjpR0QVHZOK9I0IU8/B2tWu7CmMWi/8piNhWHZ9JfgW8PBuNMbAVPf2SnqovToslGMPvuNYNEx4esP7Lhwd/89f6hgetOOFqaKZrZrpmKnUTxlwuyA+/vecLH9120yG/EphMvJmpON522G2Ekc5eM3XxP/NiuMrqQushFwcASIGJKtdCiAWnbGl9jl071L+4pfiZO/sP7LSn6yaKmQiCIAWkgBAgQqJ5umZKnvz0HX23XlOYWfcpf7pPGeyVNxx2g3C+gUZqJk9WzPHTsW2JpUWhsiUXRwPZ2kv94VuLPb6oBEaK5V9DBCkQa65F/Bvv733v1YXK+pJaBaEWmHde7w31yUZ5IADpAbKNEy/HoxPaarvPU/vD6OzlNw8t7zOjakwi+ZJ3Kq0eFsb88XeXhwdVGK9x2heEIOKRHerWt/n1wCxKLmYQ4bGjQXcc6rk4Lo0AtKdXc6sEIdYoueKOtxSbAoNXT+o4ufsDpZ4CJYsDnh2bXn4tOXY6cp1uFHLJxdHM8k9UIPH0aqZxKVALzQ37vT1Ddth+RryUmKmaf/7uwnUHnaaCC8ywFD3001q1vkwNqk6Qi6OZMORlgr8YbLH2WlSOXUxiUPTEm4ftKDaiHXUoiakZc/O17l3vLjSVLTQGvkvPngwfPRIWPLF+X/NqyMUxjzFwHfrps8Hr49pZWm+ZYRxjnFXog2AMDw9agrB6o1FKTM6Yg7vtT9zRkyRLatMKMOO7P66a2VK+XSAXxyIsSWOT5hsPVNSyh74M7RnjXkIfBDCjvyhXmVoiCESNOeOzH+v1HIqb6sYwPIce/FntxNlYNQe7dpBcHIswjKJPjx8N7n+sVlo2c5qhXaMLulG3ujWr+W6ne+Aw5jDif3lr8VMfLjs2omRRUKBh+A49/ULoWPRf/22/Y1OUbKH6HJsLw/Bd+vbD1WdORs6S8vgAwDAWJwXN1mypwCUQoRaudASbykJrTFXM9gH52x/r/dCtxSBkvbiYHgOWxOsTGsA7rvP2XGZ99mNlz6aoK/V9cnE0wwwpKEz4ez+oStDyYQEMlpz4WvuGZbNEmCEEnbsYa7Mo1zl1raZO1Sjm6aop+PShW4v/6ZN9Vx+wp6tmabho6qWt1s1Ve+044Zmq2T9sf/ZjvUVf6M6H/+QHb8tgGJ5Fr4zpide4uJ0Ss5xCGACMbYwFEQsREyWNTY4kRDG/+FqUln5LH7lhxAnimJlhKQzvUG+7yr3hKneoX9YC01SBFLMVhVKlXj6k0npD6Ub30B77sm0qSrjTvd5ycSwDMyspxirJo8/WP9RXGqdYtvJVz0nEBmkiTYjIU/T8mfD5syEB9dAY5jhB2cVgr9jWpw7utg+MWMPbVcETQWimq0aIZUqqK4kwZikobf43hxCIYvbThiydLkDV2ctvWoxh1xIPPVt911V+qWAFTgKrdR+YdHcpmSWzjRpj55voP/6bvrTyHzNsm7b1JpbqLfoiNTXCmKerRizXxSe1QF+f0NW6uXxILTWKiaDN4rinzswguTiWJ82RnKiYv/6n6U/f0Z/UZOJqOCv0CWpIJN3EuDYdHLEWnKZyotkw1UOea7mybKV9Eii49PQLIUBX7bWSFr2Y5pVBSDQnSdqeYR2/8HLkBmlLtEHBoceO1//iwQnfJidQqAhgVWagYQQR18LGTxAhMY26K2K5o9002c93ybHo/sdqUxVzeJ/dShlzpMr4zMd3buu3anUjs3aB5OJYCcMoevTgkepX759MmHulUhXFARmGmS1O3Wrhb+xNqOHjavXc0vZCtkUlXzx/OvqDeye/+WB1z07LUvOtbluRVja+4XDxz35vX9GX9SBjfXRjWZm7TZnk5aT3WmQXqU9oDK/xv7OjnY1DR7kgfvJ87fSF6M63Fm/Y5w2QpQ0ntjHKpElH8RJv9yqREr5FAL18Pn7op/VHj9QNw1L05XsnP/vx3v3D1kz1EnFDQtDEVHL9FYWvfX7fPZ8/WalpzxU6o6OXjouDgDhBJWRLZlCPxjDXbQiDaohMUhMw2+NNCeLZxOVawFLxwiVcEl66EP/h/xvfM2S9edgZHrAGSjIRrJUZ2iZ39Mt0s9rGhxKIMDltXnw5fvyZ4LlTUbVuCp4gIIq5UjNf+h/jn/1Y76E9dnSpuBClaGK6I/rorDjSAgc7++im/aqYRYVXw3y5B1eyPSBMRk5CAjTDt6EE4oSH+tW1hxx/yWjTGSuM+cxkdHY6lqnlySgWxP5h67ornP6e1RYqTXu5HX0xOnY6ujihmXHVXjstdpQuUqlP/YdP1C/bpnyP9KWqbHZIH9RT9Nd5ieYrEpKEe3vUN//gUG+PihO2JVRGdSIprQmF1bblWP1lGQhjMEMpKNnywKyxoi34V20QRowl7d9WhhumBixFaTenpg8UhMSgLTd5knBfj3ryeDUrfXRw5jCzLWfCBEGcXR7wwia0mUJEIEQxR1FbK0Sjl1t78yJBCMQJR/EKBzAgokboOS/TTbKJzOePTomDAN8VBU8ka42Wy1kICSQJ10MjVxRItvrIfllB6v1VdHi/b6mO18p8g6A1f+bjO284XJyYStSl0pmyWl86Ig4AzKiHnc6reKOQmnHb+q0/+719119RmJjukj46JQ4AYmPLaW0pWAiq1U3Rl1/7fPf00UFx5GSLlFQPuqqP3H2+adCaPVdUavqez5988ni1r0ctjUNuYqF9ugb/ei6OzUSX9ZGLY5PRTX3k4th8dE0fuTg2Jd3RRy6OzUoX9JGLYxPTaX3k4tjcrFMfpYKs1XWr8+RcHJuetevjysJX/9veNKxi2cPRXBxbgTXow7Lo4kT89utKv/87e5Jk+dfk4tgitKuPJOFSQZ49H/3p357Pl5Wtz+r1MffKT33x1KNPzTi2WPb8PBfHlmI1+ljwmlNPHav09yrTIjY6F8dWY2V9LFLG8UrviqtPLo4tyLL6IGpPGcjFsVVZqo8gbE8ZyMWxhZnTx29+4eQTz1cuH7KmKvqeL6xWGcgjwbY8UlKtrnt71O//zp4//cb5R5+e6e9dlTKQi+ONQJogkyQsBDm2aLU3WUpen2PrYwyUpLRG5eqVgVwcbxDWliOSG6Q5LcnFkdOSXBw5LcnFkdOSXBw5Lfn/B6HG9uUllpUAAAAASUVORK5CYII=">
+<title>Grille Criminelle</title>
+<style>
+/* =====================================================================
+   STYLE — thème sombre « dossier de police » (noir et or) + thème clair
+   ===================================================================== */
+:root {
+  /* Thème clair (par défaut) : blanc, épuré */
+  --bg: #ffffff; --bg2: #ffffff; --panel: #f5f6f8; --line: #e5e7eb;
+  --ink: #1f2430; --muted: #737a8a; --gold: #c4912f; --gold2: #a9761c; --gold-ink: #ffffff;
+  --wall: #3a3f4b; --thin: rgba(40,45,60,.30); --busy: rgba(35,45,75,.07);
+  --bad: #e0483e; --ok: #2f9e62; --shadow: 0 6px 24px rgba(30,40,70,.12);
+  --cs: 44px;
+  --font-title: ui-serif, "New York", Georgia, "Times New Roman", serif;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+[data-theme="dark"] {
+  --bg: #0f1014; --bg2: #16171c; --panel: #1c1d23; --line: #2c2e36;
+  --ink: #eceae4; --muted: #9a9caa; --gold: #d4af37; --gold2: #f1d374; --gold-ink: #1a1405;
+  --wall: #d4af37; --thin: rgba(255,255,255,.18); --busy: rgba(0,0,0,.35);
+  --bad: #ef5a50; --ok: #4fc185; --shadow: 0 10px 30px rgba(0,0,0,.55);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  touch-action: manipulation; /* pas de zoom au double-tap */
+  min-height: 100vh; min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-user-select: none; user-select: none; overscroll-behavior-y: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+#app { max-width: 560px; margin: 0 auto; padding: 0 6px calc(110px + env(safe-area-inset-bottom)); }
+
+/* ---- En-tête ---- */
+.top { display: flex; align-items: center; gap: 8px; padding: 8px 2px 6px; }
+.ib { min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 20px; display: grid; place-items: center; }
+.brand { flex: 1; min-width: 0; }
+.logo { font-family: var(--font-title); font-weight: 700; letter-spacing: .12em; color: var(--ink); font-size: 16px; white-space: nowrap; }
+.sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.timer { font-family: var(--font-title); font-variant-numeric: tabular-nums; font-size: 17px; color: var(--gold2); padding: 0 10px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); min-width: 72px; }
+
+/* ---- Dossier (titre + histoire) ---- */
+.case { position: relative; background: var(--panel); border: 0; border-radius: 14px; padding: 10px 12px 10px; margin: 2px 0 8px; overflow: hidden; }
+.case h1 { font-family: var(--font-title); font-size: 19px; margin: 0 0 2px; color: var(--ink); line-height: 1.2; }
+.case p { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.case p.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---- Grille ---- */
+/* La grille reste visible en haut de l'écran ; le reste défile dessous */
+#gridWrap { position: -webkit-sticky; position: sticky; top: env(safe-area-inset-top); z-index: 20; display: flex; flex-direction: column; align-items: center; overflow-x: auto; margin: 0 -6px; padding: 4px 6px 8px; background: var(--bg); box-shadow: 0 10px 12px -12px rgba(20,25,40,.35); }
+#gridWrap.tuto-lift { z-index: 60; }
+body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: var(--bg); z-index: 30; }
+#hintBox, #legend, .tools, #bAccuse, .pp, .ph, #people { scroll-margin-top: calc(var(--stick, 300px) + env(safe-area-inset-top)); }
+#grid { position: relative; display: grid; grid-template-columns: repeat(var(--n), var(--cs)); grid-auto-rows: var(--cs); border: 4px solid var(--wall); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
+.cell { position: relative; border: 0 solid var(--thin); display: grid; place-items: center; overflow: hidden; }
+.cell.wt { border-top: 3px solid var(--wall); }
+.cell.wl { border-left: 3px solid var(--wall); }
+.cell.tt { border-top-width: 1px; } .cell.tl { border-left-width: 1px; }
+.cell .art { position: absolute; left: 7%; top: 5%; width: 86%; height: 86%; pointer-events: none; }
+.cell.rug .art { left: 1%; top: 1%; width: 98%; height: 98%; }
+.cell.seat .art { opacity: .97; }
+[data-theme="dark"] .cell .art { filter: brightness(.85); }
+.rl { position: absolute; z-index: 4; display: flex; align-items: flex-start; justify-content: center; padding: 3px; pointer-events: none; }
+.rl span { max-width: 100%; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,.88); color: #2f3440; font-size: clamp(9px, calc(var(--cs) * .21), 12px); font-weight: 700; line-height: 1.15; text-align: center; box-shadow: 0 1px 3px rgba(20,25,40,.18); }
+.rl.v { align-items: center; justify-content: flex-start; }
+.rl.v span { writing-mode: vertical-rl; transform: rotate(180deg); padding: 6px 1px; max-height: 100%; }
+[data-theme="dark"] .rl span { background: rgba(20,22,28,.85); color: #eceae4; }
+.cell.busy::after { content: none; }
+.cell .x { position: relative; z-index: 2; color: #15171c; font-size: calc(var(--cs) * .56); font-weight: 400; line-height: 1; text-shadow: 0 0 3px #fff, 0 0 6px #fff, 0 0 8px #fff; }
+.cell .cn { position: absolute; z-index: 5; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 3px; padding: 3px; font-size: clamp(11px, calc(var(--cs) * .28), 16px); font-weight: 800; line-height: 1.1; text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 6px #fff; pointer-events: none; }
+.tok { position: relative; z-index: 5; width: 76%; height: 76%; }
+.tok .tf { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #fff; border: 2px solid #fff; box-shadow: 0 0 0 3px var(--pc, #fff), 0 4px 10px rgba(20,25,40,.4); }
+/* Personne placée : grand visage cerclé d'un anneau plein à sa couleur + ombre */
+.tok .face, .av .face { display: block; width: 100%; height: 100%; }
+.tok.new { animation: pop .22s ease-out; }
+.cell.seat:not(.rug) .tok { width: 62%; height: 62%; margin-top: -14%; }
+.tok.vic::after { content: "✝"; position: absolute; right: -4px; top: -4px; width: 15px; height: 15px; border-radius: 50%; background: #8b1a1a; color: #fff; font-size: 9px; display: grid; place-items: center; box-shadow: 0 0 0 1.5px #fff; }
+.tok.conf .tf { box-shadow: 0 0 0 3px var(--bad), 0 4px 10px rgba(20,25,40,.4); animation: shake .35s; }
+.tok.wrong .tf { box-shadow: 0 0 0 3px var(--bad); }
+.tok.right .tf { box-shadow: 0 0 0 3px var(--ok); }
+.cell.selrc::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(230,180,60,.22); pointer-events: none; }
+.cell.hl { box-shadow: inset 0 0 0 3px var(--gold2); }
+.cell.hl::after { content: ""; position: absolute; inset: 0; z-index: 3; background: rgba(241,200,90,.35); animation: pulse 1.2s ease-in-out infinite; pointer-events: none; }
+.cell.hlx::after { content: "✕"; position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; color: var(--bad); font-size: calc(var(--cs) * .55); font-weight: 900; background: rgba(239,90,80,.18); pointer-events: none; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* ---- Légende des pièces / objets ---- */
+#legend { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 8px 2px 4px; font-size: 11px; color: var(--muted); }
+#legend .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); }
+#legend .sw { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+#legend .lo { width: 18px; height: 18px; display: inline-block; }
+#legend .lo svg { width: 100%; height: 100%; }
+#legend .sep { flex-basis: 100%; height: 0; }
+
+/* ---- Bandeau d'indice ---- */
+#hintBox { margin: 8px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--gold); background: linear-gradient(180deg, rgba(212,175,55,.14), rgba(212,175,55,.05)); font-size: 14px; line-height: 1.45; display: flex; gap: 10px; align-items: flex-start; animation: pop .2s; }
+#hintBox[hidden] { display: none; }
+#hintBox .hx { margin-left: auto; min-width: 44px; height: 44px; margin: -10px -10px -10px auto; border: 0; background: none; font-size: 18px; color: var(--muted); }
+#hintBox .hi { font-size: 20px; }
+
+/* ---- Barre d'outils ---- */
+.tools { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 8px 0; }
+.tb { height: 56px; border-radius: 14px; border: 0; background: var(--panel); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 18px; padding: 0; }
+.tb span { font-size: 10px; color: var(--muted); letter-spacing: .02em; }
+.tb:active { transform: scale(.95); }
+.tb:disabled { opacity: .35; }
+.tb.on { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+.tb.on span { color: var(--gold-ink); }
+.accuse { width: 100%; min-height: 52px; border-radius: 16px; border: 1px solid var(--gold); background: transparent; color: var(--gold); font-family: var(--font-title); font-weight: 700; letter-spacing: .12em; font-size: 15px; margin: 2px 0 10px; }
+.accuse:disabled { opacity: .45; border-style: dashed; letter-spacing: .02em; font-family: var(--font); font-weight: 500; font-size: 13px; }
+.accuse.ready { background: linear-gradient(180deg, var(--gold2), var(--gold)); color: var(--gold-ink); animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 22px rgba(241,211,116,.55); } }
+
+/* ---- Liste des personnages ---- */
+.ph { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 4px 8px; font-family: var(--font-title); color: var(--ink); font-weight: 700; letter-spacing: .04em; font-size: 17px; }
+.ph small { font-family: var(--font); letter-spacing: 0; color: var(--muted); font-size: 12px; }
+#people { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.pp { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; min-height: 64px; border-radius: 16px; border: 1.5px solid transparent; background: var(--panel); transition: border-color .15s, transform .1s; }
+.pp:active { transform: scale(.99); }
+.pp.sel { border-color: var(--gold); background: rgba(196,145,47,.09); }
+.avw { position: relative; flex: none; width: 52px; height: 52px; }
+.av { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(20,25,40,.22); }
+.pp.placed .avw::after { content: "✓"; position: absolute; right: -3px; bottom: -3px; width: 19px; height: 19px; border-radius: 50%; background: var(--ok); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--panel); }
+.pp.vic .avw::before { content: "✝"; position: absolute; z-index: 1; right: -3px; top: -3px; width: 19px; height: 19px; border-radius: 50%; background: #8b1a1a; color: #fff; font-size: 11px; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--panel); }
+.pb { flex: 1; min-width: 0; }
+.pn { font-weight: 700; font-size: 16px; min-height: 22px; display: flex; gap: 6px; align-items: center; }
+.tag { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+.tag.v { color: #fff; background: #8b1a1a; border-color: #8b1a1a; }
+.cl { font-size: 13.5px; line-height: 1.35; margin-top: 3px; }
+.cl.sat, .cl .sat { color: var(--muted); opacity: .55; text-decoration: line-through; text-decoration-color: rgba(155,145,122,.5); }
+.cl.bad, .cl .bad { color: var(--bad); }
+
+/* ---- Fenêtres (feuilles) ---- */
+.modal { position: fixed; inset: 0; z-index: 40; background: rgba(20,25,40,.35); display: flex; align-items: flex-start; justify-content: center; padding: calc(12px + env(safe-area-inset-top)) 8px 8px; animation: fade .2s; }
+.modal[hidden] { display: none; }
+.sheet { width: 100%; max-width: 560px; max-height: 76vh; max-height: 76dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--bg2); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); animation: up .25s ease-out; user-select: text; -webkit-user-select: text; }
+.sheet h2 { font-family: var(--font-title); color: var(--ink); margin: 2px 0 10px; font-size: 20px; letter-spacing: .06em; }
+.sheet h3 { margin: 14px 0 6px; font-size: 15px; color: var(--gold2); }
+.sheet .ico { display: inline-block; width: 26px; height: 26px; vertical-align: middle; }
+.sheet .ico svg { width: 100%; height: 100%; }
+.sheet p, .sheet li { font-size: 14.5px; line-height: 1.5; }
+.sheet ul { padding-left: 18px; margin: 6px 0; }
+.btn { min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 15px; font-weight: 600; width: 100%; margin: 4px 0; text-align: left; display: flex; align-items: center; gap: 10px; }
+.btn.pri { background: linear-gradient(180deg, var(--gold2), var(--gold)); color: var(--gold-ink); border-color: var(--gold); justify-content: center; text-align: center; }
+.btn small { margin-left: auto; color: var(--muted); font-weight: 400; }
+.btn.pri small { color: var(--gold-ink); }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 10px; }
+.seg button { min-height: 52px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.seg button small { font-weight: 400; color: var(--muted); font-size: 11px; }
+.seg button.on { border-color: var(--gold); background: rgba(212,175,55,.16); color: var(--gold2); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.stats { width: 100%; border-collapse: collapse; font-size: 14px; }
+.stats td, .stats th { padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+.stats th { color: var(--muted); font-weight: 500; font-size: 12px; }
+.big { display: flex; gap: 8px; margin: 8px 0 4px; }
+.big div { flex: 1; text-align: center; padding: 10px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.big b { display: block; font-family: var(--font-title); font-size: 22px; color: var(--gold2); }
+.big span { font-size: 11px; color: var(--muted); }
+.suspects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.suspects button { min-height: 64px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); display: flex; align-items: center; gap: 8px; padding: 8px; font-weight: 700; text-align: left; }
+.suspects .avw { width: 44px; height: 44px; }
+.stamp { margin: 6px auto 12px; width: max-content; font-family: var(--font-title); font-weight: 700; font-size: 24px; letter-spacing: .14em; color: var(--bad); border: 3px solid var(--bad); padding: 6px 14px; border-radius: 6px; transform: rotate(-6deg); animation: stamp .45s cubic-bezier(.2,1.6,.4,1); }
+.stamp.ok { color: var(--ok); border-color: var(--ok); }
+@keyframes stamp { from { transform: rotate(-6deg) scale(2.4); opacity: 0; } to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes up { from { transform: translateY(-20px); opacity: .4; } }
+.legend-demo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line); vertical-align: middle; margin-right: 4px; position: relative; }
+
+/* ---- Notification, chargement ---- */
+#toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top)); transform: translateX(-50%) translateY(-20px); opacity: 0; z-index: 80; background: var(--panel); border: 1px solid var(--gold); color: var(--ink); padding: 10px 16px; border-radius: 12px; font-size: 14px; box-shadow: var(--shadow); transition: all .25s; pointer-events: none; max-width: 92vw; text-align: center; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#loading { position: fixed; inset: 0; z-index: 90; background: rgba(255,255,255,.92); display: grid; place-items: center; color: var(--gold2); font-family: var(--font-title); letter-spacing: .08em; text-align: center; }
+#loading[hidden] { display: none; }
+#loading .spin { width: 46px; height: 46px; margin: 0 auto 14px; border-radius: 50%; border: 3px solid rgba(196,145,47,.25); border-top-color: var(--gold); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Tutoriel ---- */
+#tutoBox[hidden] { display: none; }
+.tuto-focus { position: relative; z-index: 60 !important; box-shadow: 0 0 0 3px var(--gold), 0 0 0 9999px rgba(20,25,40,.55) !important; border-radius: 10px; }
+#tutoBox { position: fixed; left: 10px; right: 10px; z-index: 70; max-width: 540px; margin: 0 auto; background: var(--bg2); border: 1px solid var(--gold); border-radius: 16px; padding: 14px; box-shadow: var(--shadow); animation: pop .2s; }
+#tutoBox .tx { position: absolute; right: 4px; top: 4px; min-height: 40px; min-width: 40px; padding: 0; border: 0; background: none; font-size: 17px; color: var(--muted); }
+#tutoBox p { padding-right: 28px; }
+#tutoBox p { margin: 0 0 10px; font-size: 15px; line-height: 1.45; }
+#tutoBox .tr { display: flex; gap: 8px; align-items: center; }
+#tutoBox .tr span { color: var(--muted); font-size: 12px; margin-right: auto; }
+#tutoBox button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; }
+#tutoBox button.go { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+#tutoBox button[hidden] { display: none; }
+footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 16px; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---- Sélecteur de mode (sous la grille, toujours visible) ---- */
+#modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; width: calc(var(--cs) * var(--n) + 8px); max-width: 100%; margin-top: 6px; padding: 3px; border-radius: 14px; background: var(--panel); }
+#modes button { min-height: 44px; border: 0; border-radius: 11px; background: transparent; font-size: 15px; font-weight: 700; color: var(--muted); }
+#modes button.on { background: var(--bg); color: var(--ink); box-shadow: 0 1px 4px rgba(20,25,40,.18); }
+#modes button[data-mode="cross"].on { color: #15171c; }
+#modes .xr { color: inherit; }
+.cell .x.auto { color: #6b7080; opacity: .8; font-weight: 300; }
+[data-theme="dark"] .cell .x { color: #f2f2f2; text-shadow: 0 0 3px #000; }
+[data-theme="dark"] .cell .x.auto { color: #a0a4b0; }
+
+/* ---- Règles de la scène ---- */
+#people .rules { padding: 10px 12px; border-radius: 16px; background: #fff8e6; border: 1.5px solid #ecd391; list-style: none; }
+#people .rules .rh { font-weight: 800; font-size: 14px; margin-bottom: 2px; color: #7a5a12; }
+[data-theme="dark"] #people .rules { background: #2a2416; border-color: #6b5520; }
+[data-theme="dark"] #people .rules .rh { color: var(--gold2); }
+
+/* Repères de la grille : lettres des colonnes en haut, numéros des rangées à gauche */
+#board { display: grid; grid-template-columns: 14px auto; grid-template-rows: 14px auto; column-gap: 2px; row-gap: 1px; }
+#colLab { display: grid; grid-template-columns: repeat(var(--n), var(--cs)); padding: 0 4px; }
+#rowLab { display: grid; grid-auto-rows: var(--cs); padding: 4px 0; }
+#colLab span, #rowLab span { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--muted); line-height: 1; }
+/* Indice : action en gras, raisonnement numéroté, bouton Appliquer */
+#hintBox .hb { flex: 1; min-width: 0; }
+#hintBox .hh { margin: 0 0 4px; font-weight: 600; }
+#hintBox .why { margin: 4px 0 6px; padding-left: 20px; color: var(--ink, inherit); }
+#hintBox .why li { margin: 3px 0; }
+#hintBox .co { display: inline-block; padding: 0 4px; border-radius: 4px; background: rgba(212,175,55,.28); font-weight: 700; }
+#hintBox .ha { min-height: 44px; padding: 0 18px; margin-top: 4px; border: 0; border-radius: 10px; background: var(--wall); color: var(--gold-ink); font-weight: 700; font-size: 15px; }
+#hintBox .hs { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+/* Cases sous un nom de pièce : les notes se placent dans la partie libre */
+.cell.labt .cn { padding-top: calc(var(--cs) * .3); }
+.cell.labl .cn { padding-left: calc(var(--cs) * .3); }
+#hintBox .hsub { margin: 4px 0 2px; font-size: 13px; color: var(--muted); }
+#hintBox .hsub ul { margin: 2px 0 0; padding-left: 16px; color: var(--ink); }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button id="bMenu" class="ib" aria-label="Menu">☰</button>
+    <div class="brand"><div class="logo">GRILLE CRIMINELLE</div><div class="sub" id="subTitle"></div></div>
+    <div class="timer" id="timer" aria-label="Chronomètre">00:00</div>
+  </header>
+  <section class="case"><h1 id="pTitle"></h1><p id="pStory" class="clamp"></p></section>
+  <div id="gridWrap"><div id="board"><i></i><div id="colLab" aria-hidden="true"></div><div id="rowLab" aria-hidden="true"></div><div id="grid" role="grid" aria-label="Scène du crime"></div></div>
+    <div id="modes" role="group" aria-label="Mode">
+      <button data-mode="place">👆 Placer</button>
+      <button data-mode="cross"><b class="xr">✕</b> Croix</button>
+      <button data-mode="note" class="on">✏️ Notes</button>
+    </div></div>
+  <div id="legend"></div>
+  <div id="hintBox" hidden></div>
+  <div class="tools">
+    <button id="bUndo" class="tb">↶<span>Annuler</span></button>
+    <button id="bRedo" class="tb">↷<span>Rétablir</span></button>
+    <button id="bClear" class="tb">🧽<span>Effacer</span></button>
+    <button id="bHint" class="tb">💡<span>Indice</span></button>
+    <button id="bCheck" class="tb">✔︎<span>Vérifier</span></button>
+  </div>
+  <button id="bAccuse" class="accuse" disabled>Accuser</button>
+  <div class="ph">TÉMOIGNAGES <small id="count"></small></div>
+  <ul id="people"></ul>
+  <footer>Grille Criminelle · gratuit, hors ligne, sans publicité · Ajoute-moi à l’écran d’accueil via Partager → « Sur l’écran d’accueil »</footer>
+</div>
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="loading" hidden><div><div class="spin"></div>Le commissaire ouvre<br>un nouveau dossier…</div></div>
+<div id="tutoBox" hidden><button id="tutoClose" class="tx" aria-label="Fermer le tutoriel">✕</button><p id="tutoText"></p><div class="tr"><span id="tutoStep"></span><button id="tutoSkip">Passer</button><button id="tutoNext" class="go">Suivant</button></div></div>
+<script id="core-src">
+'use strict';
+/* =====================================================================
+   GRILLE CRIMINELLE — MOTEUR
+   Modules : 1) Aléatoire à graine  2) Données  3) Indices (règles + textes)
+             4) Solveur logique (déductions pas à pas, sert aussi aux indices)
+             5) Solveur par backtracking (vérification d'unicité)
+             6) Générateur d'énigmes
+   Ce fichier ne touche pas au DOM : il est testable hors navigateur.
+   ===================================================================== */
+
+/* ---------------------------------------------------------------------
+   MODULE 1 — ALÉATOIRE À GRAINE (déterministe : même graine = même énigme)
+   --------------------------------------------------------------------- */
+function hashSeed(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function makeRng(seed) {
+  let a = hashSeed(String(seed));
+  // mulberry32 : petit générateur rapide et de bonne qualité
+  const next = () => {
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return {
+    next,
+    int: n => Math.floor(next() * n),
+    range: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
+    pick: arr => arr[Math.floor(next() * arr.length)],
+    shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+      return arr;
+    },
+    weighted(items, w) {
+      let tot = 0; for (const it of items) tot += w(it);
+      let x = next() * tot;
+      for (const it of items) { x -= w(it); if (x <= 0) return it; }
+      return items[items.length - 1];
+    }
+  };
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 2 — DONNÉES (difficultés, pièces, objets, personnages, histoires)
+   --------------------------------------------------------------------- */
+// cat = poids des familles d'indices (direct / moyen / relationnel)
+// removeOrder = familles retirées en priorité lors de la minimisation
+// target = exigence minimale de difficulté, mesurée sur le raisonnement du solveur :
+//   arc  = nombre de déductions croisées (relations entre deux personnes)
+//   hall = déductions par groupes (k personnes / k lignes)
+//   pre  = personnes trouvables sans aucune déduction croisée (doit rester bas)
+const DIFFS = {
+  facile:    { key: 'facile',    label: 'Facile',    n: 6, rooms: [5, 6], blocks: [5, 7],  level: 1, maxRel: 1, maxChain: 2, rules: [0.4, 0.2],  cat: { direct: 2.5, medium: 3.5, rel: 0.6 }, removeOrder: ['rel', 'medium', 'direct'], target: { steps: 8, pre: 1, hall: 0 } },
+  moyen:     { key: 'moyen',     label: 'Moyen',     n: 7, rooms: [6, 7], blocks: [6, 9],  level: 2, maxRel: 2, maxChain: 3, rules: [0.55, 0.3], cat: { direct: 1.4, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], target: { steps: 14, pre: 0, hall: 0 } },
+  difficile: { key: 'difficile', label: 'Difficile', n: 8, rooms: [6, 8], blocks: [7, 11], level: 2, maxRel: 2, maxChain: 3, tries: 12, rules: [0.6, 0.35], cat: { direct: 1, medium: 4, rel: 0.8 },     removeOrder: ['rel', 'direct', 'medium'], target: { steps: 20, pre: 0, hall: 1 } },
+  expert:    { key: 'expert',    label: 'Expert',    n: 9, rooms: [7, 9], blocks: [9, 13], level: 2, maxRel: 2, maxChain: 3, tries: 8, rules: [0.65, 0.4], cat: { direct: 0.8, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], target: { steps: 26, pre: 0, hall: 1 } }
+};
+const DIFF_KEYS = ['facile', 'moyen', 'difficile', 'expert'];
+
+const ROOMS = [
+  { nom: 'Salon', dans: 'dans le salon', ab: 'SAL' },
+  { nom: 'Cuisine', dans: 'dans la cuisine', ab: 'CUI' },
+  { nom: 'Bibliothèque', dans: 'dans la bibliothèque', ab: 'BIB' },
+  { nom: 'Salle à manger', dans: 'dans la salle à manger', ab: 'S.M' },
+  { nom: 'Bureau', dans: 'dans le bureau', ab: 'BUR' },
+  { nom: 'Chambre', dans: 'dans la chambre', ab: 'CHA' },
+  { nom: 'Véranda', dans: 'dans la véranda', ab: 'VÉR' },
+  { nom: 'Cave', dans: 'dans la cave', ab: 'CAV' },
+  { nom: 'Grenier', dans: 'dans le grenier', ab: 'GRE' },
+  { nom: 'Salle de bain', dans: 'dans la salle de bain', ab: 'S.B' },
+  { nom: 'Hall', dans: 'dans le hall', ab: 'HAL' },
+  { nom: 'Salle de bal', dans: 'dans la salle de bal', ab: 'BAL' },
+  { nom: 'Fumoir', dans: 'dans le fumoir', ab: 'FUM' },
+  { nom: 'Galerie', dans: 'dans la galerie', ab: 'GAL' },
+  { nom: 'Chapelle', dans: 'dans la chapelle', ab: 'CHP' },
+  { nom: 'Serre', dans: 'dans la serre', ab: 'SER' }
+];
+
+// Objets occupables (on peut s'y tenir) et bloquants (personne dessus)
+const OBJ = {
+  chaise:  { e: '🪑', block: false, nom: 'Chaise',  de: "d'une chaise",  sur: { m: 'assis sur une chaise', f: 'assise sur une chaise' } },
+  lit:     { e: '🛏️', block: false, nom: 'Lit',     de: "d'un lit",      sur: { m: 'allongé sur un lit', f: 'allongée sur un lit' } },
+  tapis:   { e: '',   block: false, nom: 'Tapis',   de: "d'un tapis",    sur: { m: 'debout sur un tapis', f: 'debout sur un tapis' } },
+  table:   { e: '🍽️', block: true,  nom: 'Table',   de: "d'une table" },
+  etagere: { e: '📚', block: true,  nom: 'Étagère', de: "d'une étagère" },
+  plante:  { e: '🪴', block: true,  nom: 'Plante',  de: "d'une plante" },
+  statue:  { e: '🗿', block: true,  nom: 'Statue',  de: "d'une statue" },
+  vitrine: { e: '🏺', block: true,  nom: 'Vitrine', de: "d'une vitrine" }
+};
+const BLOCK_KINDS = ['table', 'etagere', 'plante', 'statue', 'vitrine'];
+const SEAT_KINDS = ['chaise', 'chaise', 'tapis', 'tapis', 'lit'];
+
+const NAMES = [
+  ['Alice', 'f'], ['Bruno', 'm'], ['Chloé', 'f'], ['David', 'm'], ['Emma', 'f'], ['Fabien', 'm'], ['Gaspard', 'm'],
+  ['Hugo', 'm'], ['Inès', 'f'], ['Jules', 'm'], ['Léa', 'f'], ['Marius', 'm'], ['Nina', 'f'], ['Oscar', 'm'],
+  ['Rose', 'f'], ['Victor', 'm'], ['Zoé', 'f'], ['Lucien', 'm'], ['Margot', 'f'], ['Edgar', 'm'], ['Odile', 'f'],
+  ['Armand', 'm'], ['Pauline', 'f'], ['Thibault', 'm'], ['Yvonne', 'f'], ['Kléber', 'm'], ['Suzanne', 'f'],
+  ['Raoul', 'm'], ['Garance', 'f'], ['Wilfried', 'm'], ['Hélène', 'f'], ['Constance', 'f'], ['Baptiste', 'm']
+];
+const PERSON_COLORS = ['#e0574f', '#4f8fe0', '#3fb07a', '#d9a13b', '#a066d8', '#e07aa8', '#3bb8c4', '#8fa23a', '#e0843b', '#7a86e0'];
+
+const STORY = {
+  lieux: ['Le manoir', 'Le château', 'La villa', "L'hôtel particulier", 'Le chalet', 'La maison de maître', 'Le relais de chasse', "L'abbaye", 'La bastide', 'Le domaine'],
+  suites: ['sous la neige', 'aux volets clos', 'de minuit', 'dans la brume', 'du lac gelé', 'des roses noires', "sous l'orage",
+    'aux mille horloges', 'du dernier bal', 'aux chandelles', 'des miroirs', 'du vieux phare', 'aux lanternes', "de l'équinoxe"],
+  moments: ['par une nuit de décembre', "au cœur de l'hiver", 'le soir du grand dîner', 'pendant la tempête',
+    "à la veille de la lecture du testament", 'au douzième coup de minuit', "alors que la neige bloquait les routes", 'après le feu d\'artifice'],
+  roles: [['le riche héritier', 'la riche héritière'], ['le notaire de la famille', 'la notaire de la famille'],
+    ['le maître des lieux', 'la maîtresse des lieux'], ['le célèbre romancier', 'la célèbre romancière'],
+    ['le vieux colonel', 'la vieille comtesse'], ["le collectionneur d'art", "la collectionneuse d'art"],
+    ['le chef étoilé', 'la cheffe étoilée'], ['le banquier', 'la banquière']]
+};
+
+/* ---------------------------------------------------------------------
+   MODULE 3 — INDICES : types, validation, texte
+   --------------------------------------------------------------------- */
+// Indices « unaires » : ne concernent qu'une personne
+const UNARY_T = new Set(['room', 'notroom', 'roomor', 'on', 'onlyon', 'pairroom', 'near', 'notnear', 'edge', 'half', 'border']);
+// Indices « binaires » : relation entre deux personnes
+const BIN_T = new Set(['same', 'diff', 'rowlt', 'rowgt', 'collt', 'colgt', 'rowm1', 'rowp1', 'colm1', 'colp1', 'diag']);
+// 'alone' (seul dans sa pièce) est une relation avec toutes les autres personnes
+
+// Voisins par un côté ET dans la même pièce (« à côté de » ne traverse pas les murs)
+function rnbrs(c, P) { return nbrs(c, P.n).filter(d => P.rooms[d] === P.rooms[c]); }
+function nbrs(c, n) {
+  const r = (c / n) | 0, k = c % n, out = [];
+  if (r > 0) out.push(c - n); if (r < n - 1) out.push(c + n);
+  if (k > 0) out.push(c - 1); if (k < n - 1) out.push(c + 1);
+  return out;
+}
+function isBlocked(P, c) { const o = P.obj[c]; return !!(o && OBJ[o].block); }
+
+// La case c respecte-t-elle l'indice unaire cl ?
+function unaryOk(cl, c, P) {
+  const n = P.n, r = (c / n) | 0, k = c % n, h = n >> 1;
+  switch (cl.t) {
+    case 'room': case 'pairroom': return P.rooms[c] === cl.room;
+    case 'notroom': return P.rooms[c] !== cl.room;
+    case 'roomor': return cl.rooms.includes(P.rooms[c]);
+    case 'on': case 'onlyon': return P.obj[c] === cl.obj;
+    case 'near': { const nb = rnbrs(c, P); for (const d of nb) if (P.obj[d] === cl.obj) return true; return false; }
+    case 'notnear': { const nb = rnbrs(c, P); for (const d of nb) if (P.obj[d] === cl.obj) return false; return true; }
+    case 'edge': return cl.d === 'N' ? r === 0 : cl.d === 'S' ? r === n - 1 : cl.d === 'W' ? k === 0 : k === n - 1;
+    case 'half': return cl.d === 'N' ? r < h : cl.d === 'S' ? r >= n - h : cl.d === 'W' ? k < h : k >= n - h;
+    case 'border': return r === 0 || k === 0 || r === n - 1 || k === n - 1;
+  }
+  return true;
+}
+// Les positions ca (de cl.a) et cb (de l'autre) respectent-elles la relation ?
+function binOk(cl, ca, cb, P) {
+  const n = P.n, ra = (ca / n) | 0, ka = ca % n, rb = (cb / n) | 0, kb = cb % n;
+  switch (cl.t) {
+    case 'same': return P.rooms[ca] === P.rooms[cb];
+    case 'diff': case 'alone': return P.rooms[ca] !== P.rooms[cb];
+    case 'rowlt': return ra < rb;
+    case 'rowgt': return ra > rb;
+    case 'collt': return ka < kb;
+    case 'colgt': return ka > kb;
+    case 'rowm1': return ra === rb - 1;
+    case 'rowp1': return ra === rb + 1;
+    case 'colm1': return ka === kb - 1;
+    case 'colp1': return ka === kb + 1;
+    case 'diag': return Math.abs(ra - rb) === 1 && Math.abs(ka - kb) === 1;
+  }
+  return true;
+}
+// Famille d'un indice : on évite d'en enchaîner trop de la même sorte
+function clueFam(cl) {
+  switch (cl.t) {
+    case 'rowlt': case 'rowgt': case 'collt': case 'colgt': return 'dir';
+    case 'rowm1': case 'rowp1': case 'colm1': case 'colp1': return 'adj';
+    case 'same': case 'diff': return 'room2';
+    case 'edge': case 'half': case 'border': return 'pos';
+  }
+  return cl.t;
+}
+// Clé canonique : deux indices équivalents ont la même clé (évite les doublons)
+function clueKey(cl) {
+  const inv = { rowlt: 'rowgt', rowgt: 'rowlt', collt: 'colgt', colgt: 'collt', rowm1: 'rowp1', rowp1: 'rowm1', colm1: 'colp1', colp1: 'colm1' };
+  if (BIN_T.has(cl.t)) {
+    if (cl.t === 'same' || cl.t === 'diff' || cl.t === 'diag') return cl.t + ':' + Math.min(cl.a, cl.b) + '-' + Math.max(cl.a, cl.b);
+    if (cl.a < cl.b) return cl.t + ':' + cl.a + '-' + cl.b;
+    return inv[cl.t] + ':' + cl.b + '-' + cl.a;
+  }
+  return cl.t + ':' + cl.a + ':' + (cl.room ?? '') + (cl.obj ?? '') + (cl.d ?? '') + (cl.rooms ? cl.rooms.slice().sort().join('-') : '');
+}
+
+// Accord simple selon le genre
+const G = (p, m, f) => (p.g === 'f' ? f : m);
+
+// Texte lisible d'un indice
+function clueText(cl, P) {
+  const A = P.people[cl.a], B = cl.b != null ? P.people[cl.b] : null, n = P.n, h = n >> 1;
+  const a = A.name, b = B ? B.name : '';
+  // Élision : « d'Inès », « qu'Emma »
+  const voy = /^[AEIOUYÉÈÊÂÎÔH]/.test(b), deB = (voy ? "d'" : 'de ') + b, queB = (voy ? "qu'" : 'que ') + b;
+  switch (cl.t) {
+    case 'room': return `${a} était ${P.roomInfo[cl.room].dans}.`;
+    case 'notroom': return `${a} n'était pas ${P.roomInfo[cl.room].dans}.`;
+    case 'roomor': return `${a} était ${P.roomInfo[cl.rooms[0]].dans} ou ${P.roomInfo[cl.rooms[1]].dans}.`;
+    case 'onlyon': return `${a} était la seule personne ${{ chaise: 'assise sur une chaise', lit: 'allongée sur un lit', tapis: 'debout sur un tapis' }[cl.obj]}.`;
+    case 'pairroom': return `${a} se trouvait ${P.roomInfo[cl.room].dans}, avec une seule autre personne.`;
+    case 'on': return `${a} était ${OBJ[cl.obj].sur[A.g]}.`;
+    case 'near': return `${a} se trouvait juste à côté ${OBJ[cl.obj].de}.`;
+    case 'notnear': return `${a} n'était à côté d'aucune ${OBJ[cl.obj].de.replace(/^d'une? /, '').replace(/^d'un /, '')}.`.replace(/aucune (lit|tapis)\b/, 'aucun $1');
+    case 'edge': return {
+      N: `${a} était dans la rangée la plus au nord.`, S: `${a} était dans la rangée la plus au sud.`,
+      W: `${a} était dans la colonne la plus à l'ouest.`, E: `${a} était dans la colonne la plus à l'est.` }[cl.d];
+    case 'half': {
+      if (n % 2 === 0) return `${a} était dans la moitié ${{ N: 'nord', S: 'sud', W: 'ouest', E: 'est' }[cl.d]} de la scène.`;
+      return cl.d === 'N' || cl.d === 'S'
+        ? `${a} était dans l'une des ${h} rangées les plus au ${cl.d === 'N' ? 'nord' : 'sud'}.`
+        : `${a} était dans l'une des ${h} colonnes les plus à l'${cl.d === 'W' ? 'ouest' : 'est'}.`;
+    }
+    case 'border': return `${a} se tenait au bord de la scène.`;
+    case 'alone': return `${a} était ${G(A, 'seul', 'seule')} dans sa pièce.`;
+    case 'same': return `${a} était dans la même pièce ${queB}.`;
+    case 'diff': return `${a} n'était pas dans la même pièce ${queB}.`;
+    case 'rowlt': return `${a} était plus au nord ${queB}.`;
+    case 'rowgt': return `${a} était plus au sud ${queB}.`;
+    case 'collt': return `${a} était plus à l'ouest ${queB}.`;
+    case 'colgt': return `${a} était plus à l'est ${queB}.`;
+    case 'rowm1': return `${a} était dans la rangée juste au nord de celle ${deB}.`;
+    case 'rowp1': return `${a} était dans la rangée juste au sud de celle ${deB}.`;
+    case 'colm1': return `${a} était dans la colonne juste à l'ouest de celle ${deB}.`;
+    case 'colp1': return `${a} était dans la colonne juste à l'est de celle ${deB}.`;
+    case 'diag': return `${a} et ${b} se touchaient en diagonale.`;
+  }
+  return '';
+}
+
+// État d'un indice selon les placements du joueur : 'sat' | 'bad' | 'open'
+function clueStatus(cl, P, place) {
+  const pa = place[cl.a];
+  if (cl.t === 'onlyon') {
+    if (place.some((c, q) => q !== cl.a && c >= 0 && P.obj[c] === cl.obj)) return 'bad';
+    if (pa < 0) return 'open';
+    if (!unaryOk(cl, pa, P)) return 'bad';
+    return place.every(c => c >= 0) ? 'sat' : 'open';
+  }
+  if (cl.t === 'pairroom') {
+    const inRoom = place.filter(c => c >= 0 && P.rooms[c] === cl.room).length;
+    if (inRoom > 2 || (pa >= 0 && !unaryOk(cl, pa, P))) return 'bad';
+    if (place.every(c => c >= 0)) return inRoom === 2 ? 'sat' : 'bad';
+    return 'open';
+  }
+  if (UNARY_T.has(cl.t)) return pa < 0 ? 'open' : (unaryOk(cl, pa, P) ? 'sat' : 'bad');
+  if (BIN_T.has(cl.t)) { const pb = place[cl.b]; if (pa < 0 || pb < 0) return 'open'; return binOk(cl, pa, pb, P) ? 'sat' : 'bad'; }
+  if (cl.t === 'alone') {
+    if (pa < 0) return 'open';
+    let all = true;
+    for (let q = 0; q < P.n; q++) {
+      if (q === cl.a) continue;
+      if (place[q] < 0) { all = false; continue; }
+      if (P.rooms[place[q]] === P.rooms[pa]) return 'bad';
+    }
+    return all ? 'sat' : 'open';
+  }
+  return 'open';
+}
+
+// Transforme les indices en liste de contraintes entre paires de personnes
+function expandPairs(P, clues) {
+  const pairs = [];
+  for (const cl of clues) {
+    if (BIN_T.has(cl.t)) pairs.push({ cl, a: cl.a, b: cl.b });
+    else if (cl.t === 'alone') for (let q = 0; q < P.n; q++) if (q !== cl.a) pairs.push({ cl, a: cl.a, b: q });
+  }
+  return pairs;
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 3 bis — RÈGLES DE LA SCÈNE (conditions globales, 0 à 2 par énigme)
+   empty   : exactement k pièces vides
+   maxroom : aucune pièce n'abrite plus de m personnes
+   count   : exactement k personnes sur un ensemble de cases (meubles, bord)
+   --------------------------------------------------------------------- */
+const NB = ['aucune', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'];
+function ruleCells(ru, P) {
+  const n = P.n, N = n * n, out = new Uint8Array(N);
+  for (let c = 0; c < N; c++) {
+    const r = (c / n) | 0, k = c % n, o = P.obj[c];
+    if (ru.set === 'seat') out[c] = o && !OBJ[o].block ? 1 : 0;
+    else if (ru.set === 'border') out[c] = r === 0 || k === 0 || r === n - 1 || k === n - 1 ? 1 : 0;
+    else if (ru.set.startsWith('on:')) out[c] = o === ru.set.slice(3) ? 1 : 0;
+    else if (ru.set.startsWith('room:')) out[c] = P.rooms[c] === +ru.set.slice(5) ? 1 : 0;
+    else if (ru.set.startsWith('near:')) out[c] = rnbrs(c, P).some(d => P.obj[d] === ru.set.slice(5)) ? 1 : 0;
+  }
+  return out;
+}
+// Règles de la scène + contraintes « exactement deux personnes dans cette pièce »
+// apportées par les témoignages du type « avec une seule autre personne »
+function allRules(P, clues) {
+  return (P.rules || []).concat(clues.filter(c => c.t === 'pairroom').map(c => ({ t: 'count', set: 'room:' + c.room, k: 2, txt: clueText(c, P) })));
+}
+function ruleText(ru) {
+  if (ru.txt) return ru.txt;
+  const nb = k => NB[k] || String(k);
+  if (ru.t === 'empty') return ru.k === 0 ? "Aucune pièce n'était vide." : ru.k === 1 ? 'Une pièce, et une seule, était vide.' : `Exactement ${nb(ru.k)} pièces étaient vides.`;
+  if (ru.t === 'maxroom') return `Aucune pièce n'abritait plus de ${nb(ru.m)} personnes.`;
+  if (ru.t === 'count') {
+    // [aucun, un seul, plusieurs]
+    const P3 = {
+      seat: ['Personne ne se tenait sur un meuble (chaise, lit ou tapis).', 'Une seule personne se tenait sur un meuble (chaise, lit ou tapis).', k => `Exactement ${nb(k)} personnes se tenaient sur un meuble (chaise, lit ou tapis).`],
+      border: ['Personne ne se tenait au bord de la scène.', 'Une seule personne se tenait au bord de la scène.', k => `Exactement ${nb(k)} personnes se tenaient au bord de la scène.`],
+      'on:chaise': ["Personne n'était assis sur une chaise.", 'Une seule personne était assise sur une chaise.', k => `Exactement ${nb(k)} personnes étaient assises sur une chaise.`],
+      'on:lit': ["Aucun lit n'était occupé.", 'Une seule personne était allongée sur un lit.', k => `Exactement ${nb(k)} personnes étaient allongées sur un lit.`],
+      'on:tapis': ["Personne ne se tenait sur un tapis.", 'Une seule personne se tenait sur un tapis.', k => `Exactement ${nb(k)} personnes se tenaient sur un tapis.`]
+    }[ru.set];
+    if (P3) return ru.k === 0 ? P3[0] : ru.k === 1 ? P3[1] : P3[2](ru.k);
+    if (ru.set.startsWith('near:')) {
+      const de = OBJ[ru.set.slice(5)].de;
+      return ru.k === 0 ? `Personne ne se tenait à côté ${de}.` : ru.k === 1 ? `Une seule personne se tenait à côté ${de}.` : `Exactement ${nb(ru.k)} personnes se tenaient à côté ${de}.`;
+    }
+  }
+  return '';
+}
+// Vérifie une règle sur des positions (pos[p] = case ou -1). full = tout le monde est placé.
+function ruleStatus(ru, P, pos) {
+  const full = pos.every(c => c >= 0), R = P.roomInfo.length;
+  if (ru.t === 'empty') {
+    const occ = new Set(pos.filter(c => c >= 0).map(c => P.rooms[c]));
+    if (occ.size > R - ru.k) return 'bad';
+    return full ? (occ.size === R - ru.k ? 'sat' : 'bad') : 'open';
+  }
+  if (ru.t === 'maxroom') {
+    const cnt = {}; for (const c of pos) if (c >= 0) cnt[P.rooms[c]] = (cnt[P.rooms[c]] || 0) + 1;
+    if (Object.values(cnt).some(v => v > ru.m)) return 'bad';
+    return full ? 'sat' : 'open';
+  }
+  if (ru.t === 'count') {
+    const set = ruleCells(ru, P), placed = pos.filter(c => c >= 0);
+    const k = placed.filter(c => set[c]).length, left = pos.length - placed.length;
+    if (k > ru.k || k + left < ru.k) return 'bad';
+    return full ? 'sat' : 'open';
+  }
+  return 'open';
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 4 — SOLVEUR LOGIQUE
+   Applique uniquement des déductions explicables (aucune supposition) :
+   - indices unaires ;
+   - « ligne réservée » : toutes les cases possibles de X sont sur une ligne,
+     donc personne d'autre n'y est (idem colonne) ;
+   - « seul candidat » : une ligne ne peut accueillir qu'une personne ;
+   - cohérence des relations (si B n'a aucune place compatible, X ne peut pas être là) ;
+   - (niveau 2) groupes : k personnes confinées à k lignes, et l'inverse.
+   Si ces règles suffisent à tout placer, l'énigme se résout sans deviner.
+   Avec wantTrace, chaque déduction est enregistrée : elle sert au bouton Indice.
+   --------------------------------------------------------------------- */
+const POPC = x => { let c = 0; while (x) { x &= x - 1; c++; } return c; };
+const SUBSETS = {}; // SUBSETS[n][k] = masques de n bits ayant k bits à 1
+function subsets(n, k) {
+  if (!SUBSETS[n]) { SUBSETS[n] = []; for (let i = 0; i <= n; i++) SUBSETS[n].push([]); for (let m = 1; m < (1 << n); m++) SUBSETS[n][POPC(m)].push(m); }
+  return SUBSETS[n][k];
+}
+const bitsOf = m => { const r = []; for (let i = 0; m; i++, m >>= 1) if (m & 1) r.push(i); return r; };
+
+// init (facultatif) : état de départ du joueur { cand: [Uint8Array par personne], placed: [bool] }.
+// wantTrace === 'snap' : chaque étape garde aussi une copie des candidats (s.snap) pour l'aide.
+function logicSolve(P, clues, level, wantTrace, init) {
+  const n = P.n, N = n * n;
+  const cand = [];
+  for (let p = 0; p < n; p++) cand.push(new Uint8Array(N).fill(1));
+  const trace = wantTrace ? [] : null;
+  const rec = s => { if (trace) { if (wantTrace === 'snap') s.snap = cand.map(a => a.slice()); trace.push(s); } };
+  const announced = new Uint8Array(n);
+  let bad = false;
+  if (init) for (let p = 0; p < n; p++) {
+    for (let c = 0; c < N; c++) if (!init.cand[p][c]) cand[p][c] = 0;
+    if (init.placed && init.placed[p]) announced[p] = 1;
+  }
+
+  const listOf = p => { const L = [], cp = cand[p]; for (let c = 0; c < N; c++) if (cp[c]) L.push(c); return L; };
+  // Cases bloquées : personne ne peut s'y tenir
+  for (let c = 0; c < N; c++) if (isBlocked(P, c)) for (let p = 0; p < n; p++) cand[p][c] = 0;
+  // Indices unaires
+  for (const cl of clues) {
+    if (!UNARY_T.has(cl.t)) continue;
+    const rem = [], cp = cand[cl.a];
+    for (let c = 0; c < N; c++) if (cp[c] && !unaryOk(cl, c, P)) { cp[c] = 0; rem.push(c); }
+    if (rem.length) rec({ k: 'unary', cl, p: cl.a, cells: rem, left: listOf(cl.a) });
+    // « la seule personne sur une chaise » : les autres ne sont sur aucune chaise
+    if (cl.t === 'onlyon') for (let q = 0; q < n; q++) {
+      if (q === cl.a) continue;
+      const r2 = [], cq = cand[q];
+      for (let c = 0; c < N; c++) if (cq[c] && P.obj[c] === cl.obj) { cq[c] = 0; r2.push(c); }
+      if (r2.length) rec({ k: 'unary', cl, p: q, cells: r2, left: listOf(q) });
+    }
+  }
+  const pairs = expandPairs(P, clues);
+
+  const lineOf = (c, axis) => (axis ? c % n : (c / n) | 0);
+  const lineMask = (p, axis) => { let m = 0; const cp = cand[p]; for (let c = 0; c < N; c++) if (cp[c]) m |= 1 << lineOf(c, axis); return m; };
+
+  // Annonce les personnes qui n'ont plus qu'une case ; détecte les contradictions
+  function checkPlaced() {
+    for (let p = 0; p < n; p++) {
+      let cnt = 0, last = -1; const cp = cand[p];
+      for (let c = 0; c < N; c++) if (cp[c]) { cnt++; last = c; }
+      if (cnt === 0) { bad = true; return; }
+      if (cnt === 1 && !announced[p]) { announced[p] = 1; rec({ k: 'place', p, cell: last }); }
+    }
+  }
+  // Règle 1 : ligne/colonne réservée à une personne
+  function s1() {
+    let any = false;
+    for (let axis = 0; axis < 2; axis++) for (let p = 0; p < n; p++) {
+      const m = lineMask(p, axis);
+      if (!m || (m & (m - 1))) continue;
+      const idx = bitsOf(m)[0], cells = [], targets = [];
+      for (let q = 0; q < n; q++) {
+        if (q === p) continue; let hit = false; const cq = cand[q];
+        for (let c = 0; c < N; c++) if (cq[c] && lineOf(c, axis) === idx) { cq[c] = 0; cells.push(c); hit = true; }
+        if (hit) targets.push(q);
+      }
+      if (cells.length) { rec({ k: 'line', p, axis, idx, cells: [...new Set(cells)], targets }); any = true; checkPlaced(); if (bad) return true; }
+    }
+    return any;
+  }
+  // Règle 2 : une ligne ne peut accueillir qu'une seule personne
+  function s2() {
+    let any = false;
+    for (let axis = 0; axis < 2; axis++) {
+     const masks = []; for (let p = 0; p < n; p++) masks.push(lineMask(p, axis));
+     for (let idx = 0; idx < n; idx++) {
+      const who = [];
+      for (let p = 0; p < n; p++) if (masks[p] & (1 << idx)) who.push(p);
+      if (who.length === 0) { bad = true; return true; }
+      if (who.length !== 1) continue;
+      const p = who[0], cp = cand[p], cells = [];
+      for (let c = 0; c < N; c++) if (cp[c] && lineOf(c, axis) !== idx) { cp[c] = 0; cells.push(c); }
+      if (cells.length) { rec({ k: 'hidden', p, axis, idx, cells, left: listOf(p) }); any = true; masks[p] = lineMask(p, axis); checkPlaced(); if (bad) return true; }
+     }
+    }
+    return any;
+  }
+  // Règle 3 : cohérence des relations entre deux personnes
+  function s3() {
+    let any = false;
+    const lists = []; for (let p = 0; p < n; p++) lists.push(listOf(p));
+    for (const pr of pairs) for (let dir = 0; dir < 2; dir++) {
+      const X = dir ? pr.b : pr.a, Y = dir ? pr.a : pr.b;
+      const lx = lists[X], ly = lists[Y], cells = [];
+      for (const c of lx) {
+        const rc = (c / n) | 0, kc = c % n; let sup = false;
+        for (const d of ly) {
+          if (((d / n) | 0) === rc || d % n === kc) continue;
+          if (dir ? binOk(pr.cl, d, c, P) : binOk(pr.cl, c, d, P)) { sup = true; break; }
+        }
+        if (!sup) cells.push(c);
+      }
+      if (cells.length) {
+        for (const c of cells) cand[X][c] = 0;
+        lists[X] = listOf(X);
+        rec({ k: 'arc', cl: pr.cl, p: X, other: Y, cells }); any = true; checkPlaced(); if (bad) return true;
+      }
+    }
+    return any;
+  }
+  // Règle 4 : groupes de k personnes / k lignes (niveau 2)
+  function s4() {
+    const allMasks = [0, 1].map(axis => { const m = []; for (let p = 0; p < n; p++) m.push(lineMask(p, axis)); return m; });
+    for (let k = 2; k <= n - 2; k++) for (let axis = 0; axis < 2; axis++) {
+      const masks = allMasks[axis];
+      // k personnes confinées à k lignes : ces lignes leur sont réservées
+      for (const S of subsets(n, k)) {
+        let u = 0; for (const p of bitsOf(S)) u |= masks[p];
+        if (POPC(u) !== k) continue;
+        const cells = [], targets = [];
+        for (let q = 0; q < n; q++) {
+          if (S & (1 << q) || !(masks[q] & u)) continue;
+          const cq = cand[q]; targets.push(q);
+          for (let c = 0; c < N; c++) if (cq[c] && (u & (1 << lineOf(c, axis)))) { cq[c] = 0; cells.push(c); }
+        }
+        if (cells.length) { rec({ k: 'hallN', ps: bitsOf(S), axis, idxs: bitsOf(u), cells: [...new Set(cells)], targets }); checkPlaced(); return true; }
+      }
+      // k lignes qui ne peuvent accueillir que k personnes : ces personnes y sont forcément
+      for (const L of subsets(n, k)) {
+        const who = []; for (let p = 0; p < n; p++) if (masks[p] & L) who.push(p);
+        if (who.length < k) { bad = true; return true; }
+        if (who.length !== k) continue;
+        const cells = [];
+        for (const p of who) { const cp = cand[p]; for (let c = 0; c < N; c++) if (cp[c] && !(L & (1 << lineOf(c, axis)))) { cp[c] = 0; cells.push(c); } }
+        if (cells.length) { rec({ k: 'hallH', ps: who, axis, idxs: bitsOf(L), cells: [...new Set(cells)] }); checkPlaced(); return true; }
+      }
+    }
+    return false;
+  }
+
+  // Règle 5 : règles de la scène (conditions globales)
+  const rules = allRules(P, clues), R = P.roomInfo.length;
+  const ruleSets = rules.map(ru => (ru.t === 'count' ? ruleCells(ru, P) : null));
+  const roomsOf = p => { const s = new Set(), cp = cand[p]; for (let c = 0; c < N; c++) if (cp[c]) s.add(P.rooms[c]); return s; };
+  function s5() {
+    for (let i = 0; i < rules.length; i++) {
+      const ru = rules[i];
+      if (ru.t === 'empty') {
+        const possible = new Set(), certain = new Set(), rs = [];
+        for (let p = 0; p < n; p++) { const s = roomsOf(p); rs.push(s); s.forEach(x => possible.add(x)); if (s.size === 1) certain.add([...s][0]); }
+        const need = R - ru.k;
+        if (possible.size < need || certain.size > need) { bad = true; return true; }
+        if (possible.size === need) {
+          // Chaque pièce encore possible doit être occupée
+          for (const room of possible) {
+            if (certain.has(room)) continue;
+            const who = []; for (let p = 0; p < n; p++) if (rs[p].has(room)) who.push(p);
+            if (who.length !== 1) continue;
+            const p = who[0], cells = [];
+            for (let c = 0; c < N; c++) if (cand[p][c] && P.rooms[c] !== room) { cand[p][c] = 0; cells.push(c); }
+            if (cells.length) { rec({ k: 'gFill', ru, p, room, cells, left: listOf(p) }); checkPlaced(); return true; }
+          }
+        }
+        if (certain.size === need) {
+          // Les pièces sûres d'être occupées suffisent : toutes les autres restent vides
+          const cells = [], targets = new Set();
+          for (let p = 0; p < n; p++) for (let c = 0; c < N; c++) if (cand[p][c] && !certain.has(P.rooms[c])) { cand[p][c] = 0; cells.push(c); targets.add(p); }
+          if (cells.length) { rec({ k: 'gEmpty', ru, rooms: [...possible].filter(x => !certain.has(x)), cells: [...new Set(cells)], targets: [...targets] }); checkPlaced(); return true; }
+        }
+      } else if (ru.t === 'maxroom') {
+        for (let room = 0; room < R; room++) {
+          const inside = [];
+          for (let p = 0; p < n; p++) { const s = roomsOf(p); if (s.size === 1 && s.has(room)) inside.push(p); }
+          if (inside.length > ru.m) { bad = true; return true; }
+          if (inside.length < ru.m) continue;
+          const cells = [], targets = [];
+          for (let p = 0; p < n; p++) {
+            if (inside.includes(p)) continue; let hit = false;
+            for (let c = 0; c < N; c++) if (cand[p][c] && P.rooms[c] === room) { cand[p][c] = 0; cells.push(c); hit = true; }
+            if (hit) targets.push(p);
+          }
+          if (cells.length) { rec({ k: 'gMax', ru, room, ps: inside, cells, targets }); checkPlaced(); return true; }
+        }
+      } else if (ru.t === 'count') {
+        const set = ruleSets[i], sure = [], maybe = [];
+        for (let p = 0; p < n; p++) {
+          let inS = 0, out = 0; for (let c = 0; c < N; c++) if (cand[p][c]) { if (set[c]) inS++; else out++; }
+          if (inS && !out) sure.push(p); if (inS) maybe.push(p);
+        }
+        if (sure.length > ru.k || maybe.length < ru.k) { bad = true; return true; }
+        if (sure.length === ru.k) {
+          const cells = [], targets = [];
+          for (let p = 0; p < n; p++) {
+            if (sure.includes(p)) continue; let hit = false;
+            for (let c = 0; c < N; c++) if (cand[p][c] && set[c]) { cand[p][c] = 0; cells.push(c); hit = true; }
+            if (hit) targets.push(p);
+          }
+          if (cells.length) { rec({ k: 'gFull', ru, ps: sure, cells: [...new Set(cells)], targets }); checkPlaced(); return true; }
+        }
+        if (maybe.length === ru.k) {
+          const cells = [], targets = [];
+          for (const p of maybe) { let hit = false; for (let c = 0; c < N; c++) if (cand[p][c] && !set[c]) { cand[p][c] = 0; cells.push(c); hit = true; } if (hit) targets.push(p); }
+          if (cells.length) { rec({ k: 'gNeed', ru, ps: maybe, cells: [...new Set(cells)], targets }); checkPlaced(); return true; }
+        }
+      }
+    }
+    return false;
+  }
+
+  checkPlaced();
+  let guard = 0;
+  while (!bad && guard++ < 1000) {
+    if (s1() || bad) continue;
+    if (s2() || bad) continue;
+    if (s3() || bad) continue;
+    if (s5() || bad) continue;
+    if (level >= 2 && s4()) continue;
+    break;
+  }
+  let remaining = 0, solved = !bad;
+  for (let p = 0; p < n; p++) { let cnt = 0; for (let c = 0; c < N; c++) cnt += cand[p][c]; remaining += cnt; if (cnt !== 1) solved = false; }
+  return { solved, bad, cand, trace, remaining };
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 5 — SOLVEUR PAR BACKTRACKING (indépendant du solveur logique)
+   Compte les solutions (jusqu'à limit) : sert à prouver l'unicité.
+   --------------------------------------------------------------------- */
+function countSolutions(P, clues, limit = 2) {
+  const n = P.n, N = n * n;
+  const dom = [];
+  for (let p = 0; p < n; p++) {
+    const own = clues.filter(cl => cl.a === p && UNARY_T.has(cl.t)), d = [];
+    const notOn = clues.filter(cl => cl.t === 'onlyon' && cl.a !== p).map(cl => cl.obj);
+    for (let c = 0; c < N; c++) if (!isBlocked(P, c) && own.every(cl => unaryOk(cl, c, P)) && !notOn.includes(P.obj[c])) d.push(c);
+    dom.push(d);
+  }
+  const pairs = expandPairs(P, clues), by = [];
+  for (let p = 0; p < n; p++) by.push(pairs.filter(pr => pr.a === p || pr.b === p));
+  // Heuristique MRV + vérification en avant : on choisit toujours la personne
+  // qui a le moins de cases encore compatibles ; si l'une n'en a plus, on recule.
+  const pos = new Array(n).fill(-1), rowU = new Uint8Array(n), colU = new Uint8Array(n);
+  let count = 0; const found = [];
+  const fits = (p, c) => {
+    if (rowU[(c / n) | 0] || colU[c % n]) return false;
+    for (const pr of by[p]) {
+      const o = pr.a === p ? pr.b : pr.a;
+      if (pos[o] < 0) continue;
+      if (!(pr.a === p ? binOk(pr.cl, c, pos[o], P) : binOk(pr.cl, pos[o], c, P))) return false;
+    }
+    return true;
+  };
+  const rules = allRules(P, clues);
+  (function go(depth) {
+    if (count >= limit) return;
+    // Règles de la scène : élagage partiel, puis vérification complète
+    for (const ru of rules) if (ruleStatus(ru, P, pos) === 'bad') return;
+    if (depth === n) { count++; found.push(pos.slice()); return; }
+    let bestP = -1, bestL = null;
+    for (let p = 0; p < n; p++) {
+      if (pos[p] >= 0) continue;
+      const L = dom[p].filter(c => fits(p, c));
+      if (!L.length) return;
+      if (!bestL || L.length < bestL.length) { bestP = p; bestL = L; }
+    }
+    for (const c of bestL) {
+      const r = (c / n) | 0, k = c % n;
+      pos[bestP] = c; rowU[r] = colU[k] = 1;
+      go(depth + 1);
+      pos[bestP] = -1; rowU[r] = colU[k] = 0;
+      if (count >= limit) return;
+    }
+  })(0);
+  return { count, found };
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 6 — GÉNÉRATEUR D'ÉNIGMES
+   1) solution aléatoire (une personne par ligne et par colonne)
+   2) pièces + objets, avec exactement un suspect dans la pièce de la victime
+   3) indices variés  4) vérification logique + backtracking
+   5) retrait des indices superflus
+   --------------------------------------------------------------------- */
+// Découpe la grille en R pièces contiguës par croissance aléatoire
+function makeRooms(n, R, rng) {
+  const N = n * n, room = new Array(N).fill(-1), size = new Array(R).fill(0);
+  const seeds = rng.shuffle([...Array(N).keys()]).slice(0, R);
+  seeds.forEach((c, i) => { room[c] = i; size[i] = 1; });
+  let left = N - R;
+  while (left > 0) {
+    // Les petites pièces grandissent en priorité (formes équilibrées)
+    const cands = [];
+    for (let i = 0; i < R; i++) cands.push(i);
+    const order = cands.sort((x, y) => size[x] - size[y] + (rng.next() - 0.5) * 3);
+    let grown = false;
+    for (const i of order) {
+      const front = [];
+      for (let c = 0; c < N; c++) if (room[c] === -1 && nbrs(c, n).some(d => room[d] === i)) front.push(c);
+      if (!front.length) continue;
+      const c = rng.pick(front); room[c] = i; size[i]++; left--; grown = true; break;
+    }
+    if (!grown) break;
+  }
+  return { room, size };
+}
+
+function buildPool(P) {
+  const n = P.n, h = n >> 1, pool = [];
+  for (let p = 0; p < n; p++) {
+    const L = [], c = P.pos[p], r = (c / n) | 0, k = c % n, rm = P.rooms[c];
+    const add = (o, cat, w) => { o.a = p; o.cat = cat; o.w = w; o.key = clueKey(o); L.push(o); };
+    add({ t: 'room', room: rm }, 'direct', 1.3);
+    const others = []; for (let i = 0; i < P.roomInfo.length; i++) if (i !== rm) others.push(i);
+    for (const o of others) add({ t: 'notroom', room: o }, 'medium', 0.5);
+    const o = P.obj[c]; if (o) add({ t: 'on', obj: o }, 'direct', 1.3);
+    const kinds = new Set(rnbrs(c, P).map(d => P.obj[d]).filter(Boolean));
+    for (const kd of kinds) add({ t: 'near', obj: kd }, 'medium', 1.3);
+    // « n'était à côté d'aucun(e) … » pour des objets présents dans la scène
+    const present = [...new Set(P.obj.filter(Boolean))].filter(kd => !kinds.has(kd));
+    for (const kd of present) add({ t: 'notnear', obj: kd }, 'medium', 0.7);
+    if (r === 0) add({ t: 'edge', d: 'N' }, 'direct', 0.8); if (r === n - 1) add({ t: 'edge', d: 'S' }, 'direct', 0.8);
+    if (k === 0) add({ t: 'edge', d: 'W' }, 'direct', 0.8); if (k === n - 1) add({ t: 'edge', d: 'E' }, 'direct', 0.8);
+    if (r < h) add({ t: 'half', d: 'N' }, 'medium', 0.6); if (r >= n - h) add({ t: 'half', d: 'S' }, 'medium', 0.6);
+    if (k < h) add({ t: 'half', d: 'W' }, 'medium', 0.6); if (k >= n - h) add({ t: 'half', d: 'E' }, 'medium', 0.6);
+    if (r === 0 || k === 0 || r === n - 1 || k === n - 1) add({ t: 'border' }, 'medium', 0.4);
+    let alone = true; for (let q = 0; q < n; q++) if (q !== p && P.rooms[P.pos[q]] === rm) alone = false;
+    if (alone) add({ t: 'alone' }, 'medium', 1.2);
+    // « dans la cuisine ou dans le salon »
+    for (const o of others.slice().sort(() => 0).filter((_, i) => i % 3 === p % 3).slice(0, 3)) add({ t: 'roomor', rooms: (o + p) % 2 ? [rm, o] : [o, rm] }, 'medium', 0.9);
+    // « la seule personne assise sur une chaise »
+    if (o && !OBJ[o].block && P.pos.filter(x => P.obj[x] === o).length === 1) add({ t: 'onlyon', obj: o }, 'medium', 1.6);
+    // « … avec une seule autre personne »
+    if (P.pos.filter(x => P.rooms[x] === rm).length === 2) add({ t: 'pairroom', room: rm }, 'medium', 1.4);
+    for (let q = 0; q < n; q++) {
+      if (q === p) continue;
+      const cq = P.pos[q], rq = (cq / n) | 0, kq = cq % n;
+      if (P.rooms[cq] === rm) add({ t: 'same', b: q }, 'rel', 2.5); else add({ t: 'diff', b: q }, 'rel', 1.2);
+      if (r === rq - 1) add({ t: 'rowm1', b: q }, 'rel', 1); else if (r === rq + 1) add({ t: 'rowp1', b: q }, 'rel', 1);
+      else add({ t: r < rq ? 'rowlt' : 'rowgt', b: q }, 'rel', 0.45);
+      if (k === kq - 1) add({ t: 'colm1', b: q }, 'rel', 1); else if (k === kq + 1) add({ t: 'colp1', b: q }, 'rel', 1);
+      else add({ t: k < kq ? 'collt' : 'colgt', b: q }, 'rel', 0.45);
+      if (Math.abs(r - rq) === 1 && Math.abs(k - kq) === 1) add({ t: 'diag', b: q }, 'rel', 1.3);
+    }
+    pool.push(L);
+  }
+  return pool;
+}
+const stripClue = cl => { const o = { t: cl.t, a: cl.a }; for (const f of ['b', 'room', 'rooms', 'obj', 'd']) if (cl[f] != null) o[f] = cl[f]; return o; };
+
+function chooseClues(P, D, rng) {
+  const n = P.n, pool = buildPool(P), used = new Set();
+  // Compte des familles déjà utilisées : une famille fréquente devient moins probable
+  const famCount = () => { const f = {}; for (const c of clues) { const k = clueFam(c); f[k] = (f[k] || 0) + 1; } return f; };
+  // Au plus D.maxRel indices qui citent un autre personnage
+  const relCount = () => clues.filter(c => c.cat === 'rel').length;
+  const relOk = c => c.cat !== 'rel' || relCount() < D.maxRel;
+  const sample = p => {
+    const av = pool[p].filter(c => !used.has(c.key) && relOk(c));
+    if (!av.length) return null;
+    const cats = [...new Set(av.map(c => c.cat))];
+    const cat = rng.weighted(cats, c => D.cat[c]);
+    const fc = famCount();
+    // Évite aussi deux indices de même famille pour une même personne
+    const own = new Set(clues.filter(x => x.a === p).map(clueFam));
+    return rng.weighted(av.filter(c => c.cat === cat), c => c.w / (1 + 1.2 * (fc[clueFam(c)] || 0) ** 1.8) / (own.has(clueFam(c)) ? 4 : 1));
+  };
+  let clues = [];
+  for (const p of rng.shuffle([...Array(n).keys()])) { const c = sample(p); if (c) { clues.push(c); used.add(c.key); } }
+  // Ajoute des indices jusqu'à ce que la logique suffise
+  let res = logicSolve(P, clues, D.level, false);
+  for (let it = 0; it < 4 * n && !res.solved; it++) {
+    if (res.bad) return null; // ne doit jamais arriver (indices vrais)
+    const counts = []; for (let p = 0; p < n; p++) { let s = 0; for (const v of res.cand[p]) s += v; counts.push(s); }
+    const open = [...Array(n).keys()].filter(p => counts[p] > 1);
+    let best = null, bestRes = null;
+    for (let t = 0; t < 5; t++) {
+      const p = rng.weighted(open, q => counts[q]), c = sample(p);
+      if (!c || used.has(c.key)) continue;
+      const r2 = logicSolve(P, clues.concat([c]), D.level, false);
+      if (!best || r2.remaining < bestRes.remaining) { best = c; bestRes = r2; }
+    }
+    if (!best) return null;
+    clues.push(best); used.add(best.key); res = bestRes;
+  }
+  if (!res.solved) return null;
+  // Retire les indices superflus (chaque personnage garde au moins un indice)
+  let order = rng.shuffle(clues.slice());
+  { const fc = famCount();
+    order.sort((x, y) => (D.removeOrder ? D.removeOrder.indexOf(x.cat) - D.removeOrder.indexOf(y.cat) : 0) || (fc[clueFam(y)] || 0) - (fc[clueFam(x)] || 0)); }
+  for (const c of order) {
+    if (clues.filter(x => x.a === c.a).length <= 1) continue;
+    const trial = clues.filter(x => x !== c);
+    if (logicSolve(P, trial, D.level, false).solved) clues = trial;
+  }
+  // Remplace les indices directs restants par des indices moins directs,
+  // tant que l'énigme reste résoluble par la logique (rend l'énigme plus subtile)
+  for (const c of rng.shuffle(clues.filter(x => x.cat === 'direct'))) {
+    const fc = famCount();
+    const alts = rng.shuffle(pool[c.a].filter(x => x.cat !== 'direct' && !used.has(x.key) && x.cat !== 'rel'))
+      .sort((x, y) => (fc[clueFam(x)] || 0) - (fc[clueFam(y)] || 0)).slice(0, 8);
+    for (const alt of alts) {
+      const trial = clues.map(x => (x === c ? alt : x));
+      if (logicSolve(P, trial, D.level, false).solved) { clues = trial; used.add(alt.key); break; }
+    }
+  }
+  // Rééquilibrage : aucune famille d'indices ne doit dominer la grille (≈ 30 % max)
+  for (let guard = 0; guard < 3 * n; guard++) {
+    const fc = famCount(), cap = Math.max(2, Math.ceil(clues.length * 0.3));
+    const over = Object.keys(fc).filter(k => fc[k] > cap);
+    if (!over.length) break;
+    let fixed = false;
+    for (const c of rng.shuffle(clues.filter(x => over.includes(clueFam(x))))) {
+      const alts = rng.shuffle(pool[c.a].filter(x => !used.has(x.key) && x.cat !== 'rel' && (fc[clueFam(x)] || 0) < cap - 1)).slice(0, 10);
+      for (const alt of alts) {
+        const trial = clues.map(x => (x === c ? alt : x));
+        if (logicSolve(P, trial, D.level, false).solved) { clues = trial; used.add(alt.key); fixed = true; break; }
+      }
+      if (fixed) break;
+    }
+    if (!fixed) break;
+  }
+  if (relCount() > D.maxRel) return null;
+  clues = clues.map(stripClue);
+  // Vérification indépendante : une seule solution
+  const bt = countSolutions(P, clues, 2);
+  if (bt.count !== 1) return null;
+  for (let p = 0; p < n; p++) if (bt.found[0][p] !== P.pos[p]) return null;
+  return clues;
+}
+
+// Mesure la difficulté d'une énigme à partir du raisonnement du solveur logique
+/* ---------------------------------------------------------------------
+   PARCOURS D'UN JOUEUR — entre deux résultats visibles (placer quelqu'un,
+   poser des croix, noter une personne sur 2-3 cases), combien de
+   déductions « dans la tête » faut-il enchaîner ? Sert à rejeter les
+   grilles où il faudrait trop d'hypothèses à la fois.
+   --------------------------------------------------------------------- */
+function playerWalk(P) {
+  const n = P.n, N = n * n;
+  const known = [], placed = new Array(n).fill(false);
+  for (let p = 0; p < n; p++) { const a = new Uint8Array(N); for (let c = 0; c < N; c++) a[c] = isBlocked(P, c) ? 0 : 1; known.push(a); }
+  const cnt = a => { let k = 0; for (let c = 0; c < N; c++) k += a[c]; return k; };
+  const deadIn = (snap, c) => { for (let p = 0; p < n; p++) if (!placed[p] && snap[p][c]) return false; return true; };
+  const occupied = c => P.pos.some((x, p) => placed[p] && x === c);
+  const chains = [], kinds = [];
+  for (let guard = 0; guard < 4 * n * n && placed.some(v => !v); guard++) {
+    const tr = logicSolve(P, P.clues, P.level, 'snap', { cand: known, placed }).trace || [];
+    const states = [known].concat(tr.map(s => s.snap));
+    let act = null, at = -1;
+    for (let i = 0; i < states.length && !act; i++) {
+      const st = states[i];
+      for (let p = 0; p < n && !act; p++) if (!placed[p] && cnt(st[p]) === 1) act = { kind: 'place', p };
+      if (!act) { const cells = []; for (let c = 0; c < N; c++) if (!isBlocked(P, c) && !occupied(c) && deadIn(st, c) && !deadIn(known, c)) cells.push(c); if (cells.length) act = { kind: 'cross', cells }; }
+      for (let p = 0; p < n && !act; p++) if (!placed[p]) { const k = cnt(st[p]); if (k <= 3 && k < cnt(known[p])) act = { kind: 'note', p }; }
+      if (act) at = i - 1;
+    }
+    if (!act) return { ok: false, chains, maxChain: 99 };
+    // Déductions nécessaires (en remontant les dépendances), hors simple lecture d'un témoignage
+    const free = []; for (let p = 0; p < n; p++) if (!placed[p]) free.push(p);
+    // need : personne → null (toutes ses cases comptent) ou ensemble des cases qui comptent
+    const need = new Map();
+    const want = (q, cells) => {
+      if (need.has(q) && need.get(q) === null) return;
+      if (!cells) { need.set(q, null); return; }
+      const S0 = need.get(q) || new Set(); cells.forEach(c => S0.add(c)); need.set(q, S0);
+    };
+    const lineCells = (axis, idxs) => { const L = []; for (let c = 0; c < N; c++) if (idxs.includes(axis ? c % n : (c / n) | 0)) L.push(c); return L; };
+    if (act.kind === 'cross') free.forEach(q => want(q, act.cells)); else want(act.p, null);
+    let chain = 0; const ck = [], seen = new Set();
+    for (let i = at; i >= 0; i--) {
+      const st = tr[i], prev = states[i], cur = states[i + 1];
+      if (st.k === 'place' || st.k === 'block') continue;
+      let hit = false;
+      for (const [q, cs] of need) { for (let c = 0; c < N; c++) if (prev[q][c] && !cur[q][c] && (cs === null || cs.has(c))) { hit = true; break; } if (hit) break; }
+      if (!hit) continue;
+      // Une même idée appliquée à plusieurs personnes (ex. « X était seul » qui exclut tout le monde
+      // de sa pièce) ne compte qu'une fois
+      const key = st.cl ? st.k + ':' + st.cl.key : st.ru ? st.k + ':' + ruleText(st.ru) : null;
+      if (st.k !== 'unary' && !(key && seen.has(key))) { chain++; ck.push(st.k + (st.cl ? ':' + st.cl.t : '')); }
+      if (key) seen.add(key);
+      const others = ps => free.filter(q => !ps.includes(q));
+      switch (st.k) {
+        case 'arc': want(st.other, null); break;
+        case 'line': want(st.p, null); break;
+        case 'hallN': case 'gMax': st.ps.forEach(q => want(q, null)); break;
+        case 'hidden': others([st.p]).forEach(q => want(q, lineCells(st.axis, [st.idx]))); break;
+        case 'hallH': others(st.ps).forEach(q => want(q, lineCells(st.axis, st.idxs))); break;
+        case 'gFill': { const rc = []; for (let c = 0; c < N; c++) if (P.rooms[c] === st.room) rc.push(c); others([st.p]).forEach(q => want(q, rc)); break; }
+        case 'unary': break;
+        default: free.forEach(q => want(q, null));
+      }
+    }
+    chains.push(chain); kinds.push(ck);
+    // Le joueur note ce résultat
+    const st = states[at + 1];
+    if (act.kind === 'place') {
+      const c = P.pos[act.p]; placed[act.p] = true;
+      const r = (c / n) | 0, k = c % n;
+      for (let p = 0; p < n; p++) for (let d = 0; d < N; d++) {
+        if (p === act.p) known[p][d] = d === c ? 1 : 0;
+        else if (((d / n) | 0) === r || d % n === k) known[p][d] = 0;
+      }
+    } else if (act.kind === 'cross') { for (const c of act.cells) for (let p = 0; p < n; p++) if (!placed[p]) known[p][c] = 0; }
+    else known[act.p] = st[act.p].slice();
+  }
+  return { ok: true, chains, kinds, maxChain: chains.length ? Math.max(...chains) : 0 };
+}
+function puzzleMetrics(P) {
+  const tr = logicSolve(P, P.clues, P.level, true).trace;
+  const deep = s => !['unary', 'place', 'block'].includes(s.k);
+  let first = tr.findIndex(deep);
+  if (first < 0) first = tr.length;
+  return {
+    steps: tr.filter(deep).length,                       // déductions au-delà de la simple lecture
+    arc: tr.filter(s => s.k === 'arc').length,
+    hall: tr.filter(s => s.k === 'hallN' || s.k === 'hallH').length,
+    glob: tr.filter(s => s.k[0] === 'g').length,
+    rules: (P.rules || []).length,
+    pre: tr.slice(0, first).filter(s => s.k === 'place').length // trouvés par simple lecture
+  };
+}
+const meetsTarget = (m, t) => m.steps >= t.steps && m.pre <= t.pre && m.hall >= t.hall;
+const hardness = m => m.steps + 4 * m.hall + 2 * m.glob - 5 * m.pre;
+
+// Tire 0 à 2 règles de la scène, vraies pour la solution
+function chooseRules(P, D, rng) {
+  const R = P.roomInfo.length, occ = new Set(P.pos.map(c => P.rooms[c]));
+  const per = {}; P.pos.forEach(c => { per[P.rooms[c]] = (per[P.rooms[c]] || 0) + 1; });
+  const cands = [{ t: 'empty', k: R - occ.size }];
+  const mx = Math.max(...Object.values(per));
+  if (mx === 2) cands.push({ t: 'maxroom', m: 2 });
+  const kinds = [...new Set(P.obj.filter(Boolean))];
+  const sets = ['seat', 'border', ...kinds.filter(kd => !OBJ[kd].block).map(kd => 'on:' + kd), ...kinds.map(kd => 'near:' + kd)];
+  for (const set of sets) {
+    const cells = ruleCells({ set }, P), k = P.pos.filter(c => cells[c]).length;
+    // une règle « exactement N » n'a d'intérêt que si plusieurs cases sont concernées
+    if (cells.reduce((a, v) => a + v, 0) > k + 1) cands.push({ t: 'count', set, k });
+  }
+  // Règles facultatives : proposées au hasard, puis gardées seulement si elles sont utiles
+  const want = rng.next() < D.rules[0] ? (rng.next() < D.rules[1] ? 2 : 1) : 0;
+  return rng.shuffle(cands).slice(0, want);
+}
+
+function generatePuzzle(diffKey, seed) {
+  const D = DIFFS[diffKey], n = D.n, N = n * n, rng = makeRng(diffKey + '|' + seed);
+  // On génère plusieurs énigmes valides et on garde la première assez difficile
+  // (à défaut, la plus difficile rencontrée)
+  let best = null, bestH = -1e9, valid = 0, loose = null, looseH = -1e9;
+  for (let attempt = 0; attempt < 400 && valid < (D.tries || 22); attempt++) {
+    // 1) Solution : permutation des colonnes, personnes réparties sur les lignes
+    const cols = rng.shuffle([...Array(n).keys()]), rowsOf = rng.shuffle([...Array(n).keys()]);
+    const pos = rowsOf.map(r => r * n + cols[r]);
+    const victim = rng.int(n);
+    // 2) Pièces : la pièce de la victime doit contenir exactement 2 personnes
+    const R = rng.range(D.rooms[0], D.rooms[1]);
+    let rooms = null;
+    for (let t = 0; t < 60 && !rooms; t++) {
+      const mr = makeRooms(n, R, rng);
+      if (mr.size.some(s => s < 2)) continue;
+      const vr = mr.room[pos[victim]];
+      if (pos.filter(c => mr.room[c] === vr).length === 2) rooms = mr.room;
+    }
+    if (!rooms) continue;
+    // Noms et couleurs des pièces
+    const names = rng.shuffle(ROOMS.slice()).slice(0, R);
+    const hueOff = rng.int(360), hueOrder = rng.shuffle([...Array(R).keys()]);
+    const roomInfo = names.map((rm, i) => ({ nom: rm.nom, dans: rm.dans, ab: rm.ab, hue: Math.round(hueOff + hueOrder[i] * 360 / R) % 360 }));
+    // Objets : bloquants hors solution, occupables sur et hors solution
+    const obj = new Array(N).fill(null), sol = new Set(pos);
+    const free = rng.shuffle([...Array(N).keys()].filter(c => !sol.has(c)));
+    const B = rng.range(D.blocks[0], D.blocks[1]);
+    for (let i = 0; i < B; i++) obj[free[i]] = rng.pick(BLOCK_KINDS);
+    for (const c of pos) if (rng.next() < 0.38) obj[c] = rng.pick(SEAT_KINDS);
+    for (let i = B; i < free.length; i++) if (rng.next() < 0.14) obj[free[i]] = rng.pick(SEAT_KINDS);
+    // Personnages (initiales toutes différentes pour les notes)
+    const people = [], inits = new Set();
+    for (const [nm, g] of rng.shuffle(NAMES.slice())) {
+      const ini = nm[0].normalize('NFD')[0];
+      if (inits.has(ini)) continue; inits.add(ini);
+      people.push({ name: nm, g, init: ini }); if (people.length === n) break;
+    }
+    const pal = rng.shuffle(PERSON_COLORS.slice());
+    people.forEach((p, i) => { p.color = pal[i % pal.length]; });
+    const P = { n, diff: diffKey, seed: String(seed), rooms, roomInfo, obj, people, pos, victim, level: D.level };
+    const vr = rooms[pos[victim]];
+    P.murderer = pos.findIndex((c, i) => i !== victim && rooms[c] === vr);
+    // 3-5) Indices
+    P.rules = chooseRules(P, D, rng);
+    const clues = chooseClues(P, D, rng);
+    if (!clues) continue;
+    P.clues = clues;
+    // Titre et histoire
+    const V = people[victim], lieu = rng.pick(STORY.lieux);
+    P.title = `${lieu} ${rng.pick(STORY.suites)}`;
+    const role = rng.pick(STORY.roles)[V.g === 'f' ? 1 : 0];
+    P.story = `${rng.pick(STORY.moments).replace(/^./, s => s.toUpperCase())}, ${V.name}, ${role}, est ${G(V, 'retrouvé', 'retrouvée')} sans vie. ` +
+      `${n - 1} invités étaient présents et chacun a livré un témoignage. Reconstitue la scène : le coupable est le seul suspect resté seul avec la victime.`;
+    // Ne garde que les règles de la scène réellement utiles au raisonnement
+    // (une par une : retirer deux règles redondantes entre elles casserait l'énigme)
+    for (const ru of P.rules.slice()) {
+      const Q = Object.assign({}, P, { rules: P.rules.filter(x => x !== ru) });
+      if (logicSolve(Q, P.clues, P.level, false).solved) P.rules = Q.rules;
+    }
+    P.attempts = attempt + 1;
+    const m = puzzleMetrics(P), h = hardness(m);
+    // Le joueur doit toujours pouvoir avancer : au plus D.maxChain déductions « dans la tête »
+    // entre deux résultats visibles (croix, placement, notes sur 2-3 cases)
+    m.chain = playerWalk(P).maxChain;
+    P.metrics = m;
+    if (m.chain > D.maxChain) {
+      if (!loose || m.chain < loose.metrics.chain || (m.chain === loose.metrics.chain && h > looseH)) { loose = P; looseH = h; }
+      continue;
+    }
+    valid++;
+    if (meetsTarget(m, D.target)) return P;
+    if (h > bestH) { best = P; bestH = h; }
+  }
+  if (best) return best;
+  if (loose) return loose;
+  throw new Error('Génération impossible');
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { playerWalk, allRules, clueFam, ruleText, ruleStatus, puzzleMetrics, generatePuzzle, logicSolve, countSolutions, clueText, clueStatus, DIFFS, DIFF_KEYS, OBJ, isBlocked, makeRng };
+
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   GRILLE CRIMINELLE — ILLUSTRATIONS (SVG dessinés à la main, aucun fichier externe)
+   - ART.obj(kind)   : meuble / objet en vue 3/4, style dessin animé
+   - ART.floor(name) : revêtement de sol de la pièce (parquet, carrelage…)
+   - ART.face(person): visage du personnage (déterministe d'après son nom)
+   ===================================================================== */
+const ART = (() => {
+  const L = '#4a3527'; // couleur du trait
+  const svg = (body, cls = 'art') => `<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`;
+  const shadow = (cx = 50, cy = 90, rx = 32) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="5" fill="rgba(40,30,20,.18)"/>`;
+  const g = s => `<g stroke="${L}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">${s}</g>`;
+
+  /* ----------------------------- OBJETS ----------------------------- */
+  const OBJ_SVG = {
+    chaise: svg(shadow(50, 91, 28) + g(`
+      <path d="M31 66 L29 90 M69 66 L71 90 M38 70 L37 84 M62 70 L63 84" fill="none" stroke-width="4"/>
+      <rect x="29" y="10" width="42" height="44" rx="8" fill="#c58648"/>
+      <rect x="36" y="17" width="28" height="28" rx="4" fill="#e3a865"/>
+      <path d="M43 17 V45 M50 17 V45 M57 17 V45" fill="none" stroke-width="1.6" opacity=".55"/>
+      <path d="M22 56 Q50 50 78 56 L74 68 Q50 72 26 68 Z" fill="#d9974f"/>
+      <path d="M26 58 Q50 53 74 58" fill="none" stroke="#f3c48a" stroke-width="2"/>`)),
+    lit: svg(shadow(50, 93, 40) + g(`
+      <rect x="12" y="8" width="76" height="30" rx="12" fill="#9c6a43"/>
+      <rect x="18" y="13" width="64" height="18" rx="8" fill="#b9845a"/>
+      <rect x="14" y="28" width="72" height="60" rx="9" fill="#ffffff"/>
+      <rect x="22" y="33" width="25" height="14" rx="7" fill="#f4f6fb"/>
+      <rect x="53" y="33" width="25" height="14" rx="7" fill="#f4f6fb"/>
+      <path d="M14 54 Q50 49 86 54 L86 80 Q86 88 78 88 L22 88 Q14 88 14 80 Z" fill="#7fa7d9"/>
+      <path d="M14 54 Q50 49 86 54 L86 60 Q50 55 14 60 Z" fill="#ffffff"/>
+      <path d="M32 66 Q40 70 46 66 M58 74 Q66 78 72 73" fill="none" stroke="#5b83b8" stroke-width="2"/>`)),
+    tapis: svg(g(`
+      <path d="M10 24 H6 M10 32 H6 M10 40 H6 M10 48 H6 M10 56 H6 M10 64 H6 M10 72 H6 M90 24 H94 M90 32 H94 M90 40 H94 M90 48 H94 M90 56 H94 M90 64 H94 M90 72 H94" fill="none" stroke="#c9a46a" stroke-width="2"/>
+      <rect x="10" y="17" width="80" height="62" rx="5" fill="#b8493c"/>`) +
+      `<rect x="16" y="23" width="68" height="50" rx="3" fill="none" stroke="#f0c86e" stroke-width="2.4"/>
+      <rect x="21" y="28" width="58" height="40" rx="2" fill="#a23d33"/>
+      <path d="M50 32 L68 48 L50 64 L32 48 Z" fill="#2f5d7c" stroke="#f0c86e" stroke-width="2"/>
+      <circle cx="50" cy="48" r="5" fill="#f0c86e"/>
+      <path d="M26 33 l4 4 M74 33 l-4 4 M26 63 l4 -4 M74 63 l-4 -4" stroke="#f0c86e" stroke-width="2.4" stroke-linecap="round"/>`),
+    table: svg(shadow(50, 91, 36) + g(`
+      <path d="M44 56 L42 84 H58 L56 56" fill="#8d5d39"/>
+      <ellipse cx="50" cy="87" rx="18" ry="5" fill="#7a4f30"/>
+      <path d="M10 44 V50 Q50 66 90 50 V44" fill="#a06a42"/>
+      <ellipse cx="50" cy="44" rx="40" ry="15" fill="#c98c58"/>
+      <ellipse cx="50" cy="44" rx="30" ry="10" fill="#ffffff" stroke-width="1.8"/>
+      <path d="M44 41 Q44 22 50 20 Q56 22 56 41 Z" fill="#8fc7d6"/>
+      <path d="M50 21 C46 12 40 12 38 9 M50 21 C53 12 59 11 62 8 M50 21 V8" fill="none" stroke="#4f8a43" stroke-width="2"/>`) +
+      `<circle cx="38" cy="9" r="4.5" fill="#e86a7f"/><circle cx="62" cy="8" r="4.5" fill="#f2b84b"/><circle cx="50" cy="7" r="4.5" fill="#e86a7f"/>`),
+    etagere: svg(shadow(50, 93, 36) + g(`
+      <rect x="14" y="6" width="72" height="86" rx="4" fill="#8a5a36"/>
+      <rect x="19" y="11" width="62" height="76" rx="2" fill="#5e3c24"/>
+      <path d="M19 37 H81 M19 63 H81" fill="none" stroke-width="4" stroke="#8a5a36"/>
+      <rect x="22" y="15" width="7" height="21" fill="#c9473b" stroke-width="1.6"/><rect x="29" y="18" width="6" height="18" fill="#3f7cc4" stroke-width="1.6"/>
+      <rect x="35" y="14" width="8" height="22" fill="#e2b33c" stroke-width="1.6"/><rect x="43" y="17" width="6" height="19" fill="#4f9a62" stroke-width="1.6"/>
+      <path d="M52 36 L60 17 L66 19 L58 36 Z" fill="#9b5fc0" stroke-width="1.6"/>
+      <rect x="68" y="16" width="9" height="20" fill="#e07a4f" stroke-width="1.6"/>
+      <rect x="22" y="42" width="9" height="20" fill="#3f7cc4" stroke-width="1.6"/><rect x="31" y="45" width="6" height="17" fill="#e2b33c" stroke-width="1.6"/>
+      <rect x="45" y="41" width="7" height="21" fill="#4f9a62" stroke-width="1.6"/><rect x="52" y="44" width="8" height="18" fill="#c9473b" stroke-width="1.6"/>
+      <rect x="62" y="42" width="6" height="20" fill="#f2e1b8" stroke-width="1.6"/><rect x="68" y="46" width="9" height="16" fill="#9b5fc0" stroke-width="1.6"/>
+      <rect x="22" y="68" width="8" height="19" fill="#e07a4f" stroke-width="1.6"/><rect x="30" y="70" width="7" height="17" fill="#4f9a62" stroke-width="1.6"/>
+      <circle cx="58" cy="79" r="7" fill="#e9eef3" stroke-width="1.6"/><path d="M58 72 V86 M51 79 H65" fill="none" stroke-width="1.2"/>
+      <rect x="70" y="69" width="7" height="18" fill="#3f7cc4" stroke-width="1.6"/>`)),
+    plante: svg(shadow(50, 93, 22) + g(`
+      <path d="M50 64 C44 50 26 46 16 30 C32 30 46 40 50 60" fill="#5fae5a"/>
+      <path d="M50 64 C56 48 74 44 86 28 C68 28 54 40 50 60" fill="#4b9a4c"/>
+      <path d="M50 64 C40 42 40 22 50 6 C60 22 60 42 50 64" fill="#6cc066"/>
+      <path d="M50 64 C38 56 22 60 14 52 C26 46 42 50 50 62" fill="#4b9a4c"/>
+      <path d="M50 64 C62 56 78 60 86 52 C74 46 58 50 50 62" fill="#5fae5a"/>
+      <path d="M50 58 V12 M50 62 L24 36 M50 62 L78 34" fill="none" stroke="#3d7d3e" stroke-width="1.4"/>
+      <path d="M32 64 H68 L63 92 H37 Z" fill="#d9774a"/>
+      <rect x="29" y="61" width="42" height="9" rx="3" fill="#e89064"/>`)),
+    statue: svg(shadow(50, 94, 26) + g(`
+      <rect x="28" y="64" width="44" height="28" rx="3" fill="#cfd3d9"/>
+      <rect x="24" y="60" width="52" height="7" rx="2" fill="#e4e7ec"/>
+      <path d="M26 60 C26 48 36 44 50 44 C64 44 74 48 74 60 Z" fill="#eef0f3"/>
+      <rect x="44" y="36" width="12" height="10" fill="#e4e7ec"/>
+      <ellipse cx="50" cy="25" rx="14" ry="16" fill="#f3f4f6"/>
+      <path d="M36 24 C34 10 46 6 52 8 C62 8 67 16 64 24 C60 17 52 15 44 17 C40 18 38 21 36 24 Z" fill="#dfe2e7"/>
+      <path d="M44 27 Q46 29 48 27 M52 27 Q54 29 56 27" fill="none" stroke-width="1.6"/>
+      <path d="M36 74 H64 M36 82 H64" fill="none" stroke-width="1.4" opacity=".5"/>`)),
+    vitrine: svg(shadow(50, 94, 34) + g(`
+      <rect x="18" y="6" width="64" height="86" rx="4" fill="#9a6a45"/>
+      <rect x="24" y="12" width="52" height="66" rx="2" fill="#d6edf5"/>
+      <path d="M24 46 H76" fill="none" stroke-width="2.4" stroke="#9a6a45"/>
+      <path d="M42 44 C34 40 36 28 44 26 V20 H56 V26 C64 28 66 40 58 44 Z" fill="#3e7cb8"/>
+      <path d="M40 34 H60" fill="none" stroke="#f0c86e" stroke-width="2.2"/>
+      <circle cx="38" cy="68" r="7" fill="#f0c86e"/><path d="M52 76 L57 58 L62 76 Z" fill="#c9473b"/>
+      <rect x="22" y="80" width="56" height="8" rx="2" fill="#7f5536"/>`) +
+      `<path d="M30 16 L46 16 L28 40 Z M60 50 L72 50 L54 74 Z" fill="#ffffff" opacity=".6"/>`)
+  };
+
+  /* ------------------------------ SOLS ------------------------------ */
+  // Chaque pièce a son revêtement : couleur de base + motif léger en CSS
+  const planks = (c, line, dir = 0) => ({ c, img: `repeating-linear-gradient(${dir}deg, ${line} 0 1px, transparent 1px 25%), linear-gradient(${dir + 90}deg, transparent 49%, ${line} 49% 51%, transparent 51%)`, size: '100% 100%' });
+  const tiles = (c, line, n = 2) => ({ c, img: `linear-gradient(${line} 1px, transparent 1px), linear-gradient(90deg, ${line} 1px, transparent 1px)`, size: `${100 / n}% ${100 / n}%` });
+  const checker = (a, b) => ({ c: a, img: `conic-gradient(${b} 25%, transparent 0 50%, ${b} 0 75%, transparent 0)`, size: '50% 50%' });
+  const carpet = (c, dot) => ({ c, img: `radial-gradient(${dot} 1.2px, transparent 1.6px)`, size: '25% 25%' });
+  const marble = (c, vein) => ({ c, img: `linear-gradient(135deg, rgba(255,255,255,.7), transparent 45%, ${vein}), linear-gradient(rgba(0,0,0,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.07) 1px, transparent 1px)`, size: '100% 100%, 100% 100%, 100% 100%' });
+  const FLOORS = {
+    'Salon': planks('#e6c8a0', 'rgba(130,85,40,.20)'),
+    'Cuisine': checker('#f7f5f0', '#dfe3ea'),
+    'Bibliothèque': planks('#c9996b', 'rgba(90,55,25,.24)'),
+    'Salle à manger': { c: '#e2bd92', img: 'repeating-linear-gradient(45deg, rgba(130,85,40,.18) 0 1px, transparent 1px 14%), repeating-linear-gradient(-45deg, rgba(130,85,40,.12) 0 1px, transparent 1px 28%)', size: '100% 100%' },
+    'Bureau': carpet('#c8d4ea', 'rgba(50,70,120,.28)'),
+    'Chambre': carpet('#f5d9de', 'rgba(170,90,110,.25)'),
+    'Véranda': tiles('#f0bc98', 'rgba(150,80,40,.28)'),
+    'Cave': { c: '#e0dbd2', img: 'linear-gradient(rgba(80,70,60,.22) 1px, transparent 1px), linear-gradient(90deg, transparent 49%, rgba(80,70,60,.22) 49% 51%, transparent 51%)', size: '100% 50%, 100% 50%' },
+    'Grenier': planks('#dfcaa6', 'rgba(120,90,50,.22)', 90),
+    'Salle de bain': tiles('#d7ecf4', 'rgba(70,120,150,.25)', 4),
+    'Hall': marble('#f6f3ee', 'rgba(170,155,140,.13)'),
+    'Salle de bal': checker('#f6ebd3', '#e7d4ad'),
+    'Fumoir': carpet('#d9a39a', 'rgba(110,40,35,.3)'),
+    'Galerie': marble('#efecf6', 'rgba(130,120,170,.13)'),
+    'Chapelle': tiles('#f1e6c2', 'rgba(140,115,50,.25)', 2),
+    'Serre': tiles('#d4e8c8', 'rgba(70,120,60,.25)', 2)
+  };
+  // Sol uni et doux, une teinte par pièce (teintes bien espacées dans chaque énigme),
+  // avec un léger reflet : aucun motif ni ligne à l'intérieur des cases.
+  function floor(info, dark) {
+    const h = info.hue;
+    const c = dark ? `hsl(${h} 22% 24%)` : `hsl(${h} 58% 85%)`;
+    const sheen = dark ? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.45)';
+    return `background-color:${c};background-image:linear-gradient(135deg, ${sheen}, transparent 70%)`;
+  }
+
+  /* ----------------------------- VISAGES ----------------------------- */
+  const SKIN = ['#f8d9c2', '#f0c4a3', '#e2ab84', '#c68960', '#9a6443', '#f5cfb0'];
+  const HAIR = ['#2c1e16', '#5b3a24', '#8a5a30', '#c99545', '#e6c67e', '#a7a3a0', '#b04a2e', '#1f2633'];
+  const FHAIR = ['long', 'bob', 'bun', 'curly', 'long'], MHAIR = ['short', 'side', 'curly', 'bald', 'short'];
+  const hsh = s => { let h = 7; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0; return h; };
+  function face(p, opts = {}) {
+    const h = hsh(p.name), pick = (arr, k) => arr[(h >>> k) % arr.length];
+    const skin = pick(SKIN, 1), hair = pick(HAIR, 5);
+    const style = p.g === 'f' ? pick(FHAIR, 9) : pick(MHAIR, 9);
+    const glasses = ((h >>> 13) % 5) === 0, beard = p.g === 'm' && (style === 'bald' || ((h >>> 17) % 4) === 0);
+    const stache = p.g === 'm' && !beard && ((h >>> 19) % 4) === 0;
+    const shirt = p.color, dead = !!opts.dead;
+    let back = '', front = '';
+    switch (style) {
+      case 'long': back = `<path d="M24 52 C20 20 38 14 50 14 C62 14 80 20 76 52 L80 86 L20 86 Z" fill="${hair}"/>`;
+        front = `<path d="M28 44 C28 24 40 18 50 18 C62 18 72 24 72 44 C66 32 58 28 50 30 C42 30 34 36 28 44 Z" fill="${hair}"/>`; break;
+      case 'bob': back = `<path d="M24 60 C20 24 36 15 50 15 C64 15 80 24 76 60 C70 64 30 64 24 60 Z" fill="${hair}"/>`;
+        front = `<path d="M28 40 C28 24 40 18 50 18 C60 18 72 24 72 40 C62 34 38 34 28 40 Z" fill="${hair}"/>`; break;
+      case 'bun': back = `<circle cx="50" cy="13" r="10" fill="${hair}"/>`;
+        front = `<path d="M28 44 C27 26 38 19 50 19 C62 19 73 26 72 44 C68 32 60 27 50 28 C40 28 32 33 28 44 Z" fill="${hair}"/>`; break;
+      case 'curly': front = [[30, 38, 9], [34, 27, 9], [43, 20, 9], [54, 19, 9], [64, 24, 9], [70, 34, 9], [27, 49, 6], [73, 47, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${hair}"/>`).join('');
+        if (p.g === 'f') back = `<path d="M22 50 C20 66 26 80 34 82 L66 82 C74 80 80 66 78 50 Z" fill="${hair}"/>`; break;
+      case 'short': front = `<path d="M28 44 C26 25 38 17 51 17 C64 17 75 25 72 44 C70 33 62 28 50 29 C40 29 31 34 28 44 Z" fill="${hair}"/>`; break;
+      case 'side': front = `<path d="M28 46 C25 23 40 16 52 17 C66 18 76 28 72 46 C69 34 58 28 42 31 C36 33 31 38 28 46 Z" fill="${hair}"/>`; break;
+      case 'bald': front = `<path d="M28 50 C27 42 29 38 31 36 L31 48 Z M72 50 C73 42 71 38 69 36 L69 48 Z" fill="${hair}"/><path d="M38 24 Q50 18 60 23" fill="none" stroke="#fff" stroke-width="2" opacity=".4" stroke-linecap="round"/>`; break;
+    }
+    const eyes = dead
+      ? `<path d="M38 47 Q42 50 46 47 M54 47 Q58 50 62 47" fill="none" stroke="#2b2b2b" stroke-width="2.2" stroke-linecap="round"/>`
+      : `<ellipse cx="42" cy="47" rx="2.8" ry="3.3" fill="#2b2b2b"/><ellipse cx="58" cy="47" rx="2.8" ry="3.3" fill="#2b2b2b"/><circle cx="43" cy="46" r="1" fill="#fff"/><circle cx="59" cy="46" r="1" fill="#fff"/>`;
+    const brows = `<path d="M37 40 Q42 37 46 39 M54 39 Q58 37 63 40" fill="none" stroke="${style === 'bald' ? '#6b5444' : hair}" stroke-width="2.2" stroke-linecap="round"/>`;
+    const mouth = dead ? `<path d="M45 61 H55" stroke="#9b4a3c" stroke-width="2.2" stroke-linecap="round"/>`
+      : `<path d="M43 59 Q50 65 57 59" fill="${p.g === 'f' ? '#d9606a' : '#b5554a'}" stroke="#8c3b33" stroke-width="1.6" stroke-linejoin="round"/>`;
+    const extras = (beard ? `<path d="M29 50 C31 72 42 77 50 77 C58 77 69 72 71 50 C67 60 60 63 50 63 C40 63 33 60 29 50 Z M44 58 Q50 55 56 58 L55 61 Q50 59 45 61 Z" fill="${hair}"/>` : '')
+      + (stache ? `<path d="M41 57 Q46 53 50 56 Q54 53 59 57 Q54 59 50 58 Q46 59 41 57 Z" fill="${hair}"/>` : '')
+      + (glasses ? `<g fill="rgba(255,255,255,.25)" stroke="#2b2b2b" stroke-width="1.8"><circle cx="42" cy="47" r="6.5"/><circle cx="58" cy="47" r="6.5"/><path d="M48.5 47 H51.5" fill="none"/></g>` : '');
+    return `<svg class="face" viewBox="0 0 100 100" aria-hidden="true">
+      <rect width="100" height="100" fill="${shirt}" opacity=".22"/>${back}
+      <path d="M12 104 C14 82 30 75 50 75 C70 75 86 82 88 104 Z" fill="${shirt}"/>
+      <path d="M42 75 L50 84 L58 75" fill="#fff" opacity=".85"/>
+      <rect x="43" y="60" width="14" height="17" rx="5" fill="${skin}"/>
+      <path d="M43 68 Q50 72 57 68 V62 H43 Z" fill="rgba(0,0,0,.08)"/>
+      <circle cx="29" cy="49" r="5" fill="${skin}"/><circle cx="71" cy="49" r="5" fill="${skin}"/>
+      <ellipse cx="50" cy="47" rx="21" ry="24" fill="${skin}"/>
+      ${front}${brows}${eyes}
+      <path d="M50 49 Q47 55 50 56" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="36" cy="56" r="4" fill="#ff7a7a" opacity=".22"/><circle cx="64" cy="56" r="4" fill="#ff7a7a" opacity=".22"/>
+      ${mouth}${extras}</svg>`;
+  }
+  return { obj: k => OBJ_SVG[k] || '', floor, face };
+})();
+
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   GRILLE CRIMINELLE — INTERFACE
+   Modules : 7) Stockage  8) État du jeu (historique, placements, notes)
+             9) Rendu  10) Interactions  11) Indices et vérification
+             12) Accusation, victoire, statistiques  13) Fenêtres (menu, règles…)
+             14) Tutoriel  15) Démarrage
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const vibrate = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* non disponible */ } };
+const fmtTime = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(x).padStart(2, '0'); };
+const todayStr = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const dayBefore = s => { const [y, m, d] = s.split('-').map(Number); return todayStr(new Date(y, m - 1, d - 1)); };
+const ordinal = i => (i === 0 ? '1ʳᵉ' : (i + 1) + 'ᵉ');
+// Repères de la grille : colonnes A, B, C… (ouest → est), rangées 1, 2, 3… (nord → sud)
+const COLS = 'ABCDEFGHI';
+const lineName = (axis, idx) => (axis ? `la colonne ${COLS[idx]}` : `la rangée ${idx + 1}`);
+const cellName = (c, n = S.P.n) => COLS[c % n] + ((c / n | 0) + 1);
+const cellsFr = (cells, conj = 'et') => { const L = [...cells].sort((a, b) => (a % S.P.n) - (b % S.P.n) || a - b).map(c => '<b class="co">' + cellName(c) + '</b>'); return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' ' + conj + ' ' + L[L.length - 1]; };
+const listFr = arr => (arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' et ' + arr[arr.length - 1]);
+
+/* ---------------------------------------------------------------------
+   MODULE 7 — STOCKAGE (localStorage protégé : mode privé, quota…)
+   --------------------------------------------------------------------- */
+const Store = {
+  get(k, def) { try { const v = localStorage.getItem('grilleCriminelle.' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem('grilleCriminelle.' + k, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ } }
+};
+const prefs = Object.assign({ theme: 'light', diff: 'facile', tuto: false }, Store.get('prefs', {}));
+if (prefs.v !== 2) { prefs.theme = 'light'; prefs.v = 2; } // nouveau thème blanc par défaut
+const stats = Object.assign({ wins: {}, best: {}, played: {}, streak: 0, bestStreak: 0, lastDaily: null, hints: 0 }, Store.get('stats', {}));
+const savePrefs = () => Store.set('prefs', prefs);
+const saveStats = () => Store.set('stats', stats);
+
+/* ---------------------------------------------------------------------
+   MODULE 8 — ÉTAT DU JEU
+   --------------------------------------------------------------------- */
+let S = null;            // partie en cours
+let hint = null;         // indice affiché : { html, gold:[], red:[], act } (act = action proposée)
+let flash = null;        // résultat de Vérifier : { wrong:Set, right:Set }
+let popCell = -1;        // case du dernier placement (seule animée)
+
+function newState(P, daily) {
+  const N = P.n * P.n;
+  return { P, daily: daily || null, place: new Array(P.n).fill(-1), x: new Array(N).fill(0), cn: new Array(N).fill(0),
+    sel: -1, mode: 'note', elapsed: 0, hints: 0, checks: 0, wrongAcc: 0, done: false, hist: [], fut: [] };
+}
+const snap = () => JSON.stringify([S.place, S.x, S.cn]);
+function restore(js) { const [p, x, cn] = JSON.parse(js); S.place = p; S.x = x; S.cn = cn; }
+// Toute modification passe par commit() : historique Annuler/Rétablir + sauvegarde
+function commit(fn) {
+  S.hist.push(snap()); if (S.hist.length > 300) S.hist.shift();
+  S.fut = []; fn(); hint = null; flash = null; update();
+}
+function saveGame() {
+  if (!S) return;
+  const { hist, fut, ...rest } = S;
+  Store.set('game', Object.assign({}, rest, { engine: ENGINE_V, hist: hist.slice(-60), fut: fut.slice(-60) }));
+}
+const personAt = c => S.place.indexOf(c);
+const allPlaced = () => S.place.every(c => c >= 0);
+
+// Conflits : deux personnes sur la même rangée ou la même colonne
+function conflicts() {
+  const n = S.P.n, bad = new Set();
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+    const ca = S.place[a], cb = S.place[b];
+    if (ca < 0 || cb < 0) continue;
+    if (((ca / n) | 0) === ((cb / n) | 0) || ca % n === cb % n) { bad.add(a); bad.add(b); }
+  }
+  return bad;
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 9 — RENDU
+   --------------------------------------------------------------------- */
+const floorCss = info => ART.floor(info, prefs.theme === 'dark');
+// Visage d'un personnage, dans une bulle ronde
+const faceOf = (i, cls = 'av') => `<div class="${cls}">${ART.face(S.P.people[i], { dead: i === S.P.victim && S.done })}</div>`;
+
+function sizeGrid() {
+  const n = S.P.n, avail = Math.min(window.innerWidth, 560) - 12 - 6 - 16; // 16 px : repères des rangées
+  const cs = Math.max(40, Math.min(58, Math.floor(avail / n)));
+  document.documentElement.style.setProperty('--cs', cs + 'px');
+  document.documentElement.style.setProperty('--n', n);
+  // Ce qui défile sous la grille fixe doit s'arrêter juste en dessous d'elle
+  document.documentElement.style.setProperty('--stick', (cs * n + 98) + 'px');
+}
+
+function renderGrid() {
+  const P = S.P, n = P.n, N = n * n;
+  const conf = conflicts();
+  const busyR = new Set(), busyC = new Set();
+  S.place.forEach(c => { if (c >= 0) { busyR.add((c / n) | 0); busyC.add(c % n); } });
+  const selC = S.sel >= 0 ? S.place[S.sel] : -1;
+  const firstCell = {}; for (let c = N - 1; c >= 0; c--) firstCell[P.rooms[c]] = c;
+  const gold = new Set(hint ? hint.gold : []), red = new Set(hint ? hint.red : []);
+  const labC = labelCells();
+  let h = '';
+  for (let c = 0; c < N; c++) {
+    const r = (c / n) | 0, k = c % n, rm = P.rooms[c], info = P.roomInfo[rm], o = P.obj[c], who = personAt(c);
+    const cls = ['cell'];
+    cls.push(r === 0 || P.rooms[c - n] !== rm ? (r === 0 ? 'tt' : 'wt') : 'tt');
+    cls.push(k === 0 || P.rooms[c - 1] !== rm ? (k === 0 ? 'tl' : 'wl') : 'tl');
+    if (o) cls.push(OBJ[o].block ? 'blk' : 'seat');
+    if (o === 'tapis') cls.push('rug');
+    if (who < 0 && (busyR.has(r) || busyC.has(k))) cls.push('busy');
+    if (selC >= 0 && who < 0 && (((selC / n) | 0) === r || selC % n === k)) cls.push('selrc');
+    if (labC[c]) cls.push('lab' + labC[c]); // les notes laissent la place au nom de la pièce
+    if (gold.has(c)) cls.push('hl');
+    if (red.has(c) && who < 0) cls.push('hlx');
+    let inner = '';
+    const blockedCell = !!(o && OBJ[o].block);
+    if (o) inner += ART.obj(o);
+    if (who >= 0) {
+      const p = P.people[who], tc = ['tok'];
+      if (who === P.victim) tc.push('vic');
+      if (c === popCell) tc.push('new');
+      if (conf.has(who)) tc.push('conf');
+      if (flash && flash.wrong.has(who)) tc.push('wrong');
+      if (flash && flash.right.has(who)) tc.push('right');
+      inner += `<div class="${tc.join(' ')}" style="--pc:${p.color}">${faceOf(who, 'tf')}</div>`;
+    } else {
+      // Croix posée à la main (rouge) ; sinon croix automatique (grise) sur la rangée
+      // et la colonne d'un personnage placé
+      if (S.x[c]) inner += '<span class="x">✕</span>';
+      else if (!S.cn[c] && !blockedCell && (busyR.has(r) || busyC.has(k))) inner += '<span class="x auto">✕</span>';
+      if (S.cn[c]) {
+        // Notes : initiales des suspects possibles sur cette case
+        let s = '';
+        P.people.forEach((p, i) => { if (S.cn[c] & (1 << i)) s += `<b style="color:${p.color}">${esc(p.init)}</b>`; });
+        inner += `<span class="cn">${s}</span>`;
+      }
+    }
+    const label = `${info.nom}, ${lineName(0, r)}, ${lineName(1, k)}${o ? ', ' + OBJ[o].nom : ''}${who >= 0 ? ', ' + P.people[who].name : ''}`;
+    h += `<div class="${cls.join(' ')}" data-c="${c}" role="button" aria-label="${esc(label)}" style="${floorCss(info)}">${inner}</div>`;
+  }
+  $('#grid').innerHTML = h + roomLabels();
+  $('#colLab').innerHTML = Array.from({ length: n }, (_, k) => `<span>${COLS[k]}</span>`).join('');
+  $('#rowLab').innerHTML = Array.from({ length: n }, (_, r) => `<span>${r + 1}</span>`).join('');
+  popCell = -1;
+}
+
+// Nom complet de chaque pièce, écrit sur sa plus longue suite de cases
+// (horizontale de préférence, sinon verticale). Les touchers passent au travers.
+function labelSpots() {
+  const P = S.P, n = P.n;
+  if (!P._labels) {
+    P._labels = P.roomInfo.map((info, rm) => {
+      let best = null;
+      const consider = (vert, line, start, len) => {
+        let objs = 0;
+        for (let i = 0; i < len; i++) { const c = vert ? (start + i) * n + line : line * n + start + i; if (P.obj[c]) objs++; }
+        const score = (vert ? len * 6 : len * 10) - objs * 4 - (vert ? 3 : 0);
+        if (!best || score > best.score) best = { vert, line, start, len, score };
+      };
+      for (let vert = 0; vert < 2; vert++) for (let line = 0; line < n; line++) {
+        let start = -1;
+        for (let i = 0; i <= n; i++) {
+          const c = vert ? i * n + line : line * n + i, inRoom = i < n && P.rooms[c] === rm;
+          if (inRoom && start < 0) start = i;
+          if (!inRoom && start >= 0) { consider(!!vert, line, start, i - start); start = -1; }
+        }
+      }
+      return best;
+    });
+  }
+  return P._labels;
+}
+// Cases recouvertes par un nom de pièce : 't' (nom en haut) ou 'l' (nom vertical à gauche)
+function labelCells() {
+  const n = S.P.n, out = {};
+  labelSpots().forEach(b => { for (let i = 0; i < b.len; i++) out[b.vert ? (b.start + i) * n + b.line : b.line * n + b.start + i] = b.vert ? 'l' : 't'; });
+  return out;
+}
+function roomLabels() {
+  const P = S.P;
+  return labelSpots().map((b, rm) => {
+    const nom = esc(P.roomInfo[rm].nom);
+    if (!b.vert) return `<div class="rl" style="left:calc(var(--cs) * ${b.start});top:calc(var(--cs) * ${b.line});width:calc(var(--cs) * ${b.len})"><span>${nom}</span></div>`;
+    return `<div class="rl v" style="left:calc(var(--cs) * ${b.line});top:calc(var(--cs) * ${b.start});height:calc(var(--cs) * ${b.len});width:var(--cs)"><span>${nom}</span></div>`;
+  }).join('');
+}
+
+function renderLegend() {
+  const P = S.P;
+  let h = '';
+  const kinds = [...new Set(P.obj.filter(Boolean))];
+  for (const kd of ['chaise', 'lit', 'tapis', 'table', 'etagere', 'plante', 'statue', 'vitrine']) {
+    if (!kinds.includes(kd)) continue;
+    const o = OBJ[kd];
+    h += `<span class="chip"><span class="lo">${ART.obj(kd)}</span>${o.nom}${o.block ? ' · bloquant' : ''}</span>`;
+  }
+  $('#legend').innerHTML = h;
+}
+
+function renderPeople() {
+  const P = S.P;
+  const items = P.people.map((p, i) => {
+    const own = P.clues.filter(cl => cl.a === i);
+    const cls = ['pp']; if (i === S.sel) cls.push('sel'); if (S.place[i] >= 0) cls.push('placed'); if (i === P.victim) cls.push('vic');
+    // Un seul témoignage par personnage : la 2ᵉ phrase commence par « Il » / « Elle »
+    const lines = '<div class="cl">' + own.map((cl, j) => {
+      let t = clueText(cl, P);
+      if (j > 0 && t.startsWith(p.name + ' ') && !t.startsWith(p.name + ' et ')) t = (p.g === 'f' ? 'Elle' : 'Il') + t.slice(p.name.length);
+      return `<span class="${clueStatus(cl, P, S.place)}">${esc(t)}</span>`;
+    }).join(' ') + '</div>';
+    const tag = i === P.victim ? '<span class="tag v">Victime</span>' : '<span class="tag">Suspect</span>';
+    return `<li class="${cls.join(' ')}" data-p="${i}" role="button" aria-pressed="${i === S.sel}">
+      <div class="avw">${faceOf(i)}</div>
+      <div class="pb"><div class="pn">${esc(p.name)} ${tag}</div>${lines}</div></li>`;
+  });
+  // La victime en premier, puis les suspects
+  const order = [P.victim, ...P.people.map((_, i) => i).filter(i => i !== P.victim)];
+  const rules = P.rules || [];
+  const rulesHtml = rules.length ? `<li class="rules"><div class="rh">⚖️ Règle${rules.length > 1 ? 's' : ''} de la scène</div>${rules.map(ru => `<div class="cl ${ruleStatus(ru, P, S.place)}">${esc(ruleText(ru))}</div>`).join('')}</li>` : '';
+  $('#people').innerHTML = rulesHtml + order.map(i => items[i]).join('');
+  const placed = S.place.filter(c => c >= 0).length;
+  $('#count').textContent = `${placed}/${P.n} placés`;
+}
+
+function renderTools() {
+  document.querySelectorAll('#modes button').forEach(b => { const on = b.dataset.mode === S.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#bUndo').disabled = !S.hist.length || S.done;
+  $('#bRedo').disabled = !S.fut.length || S.done;
+  const acc = $('#bAccuse'), ready = allPlaced() && !S.done;
+  acc.disabled = !ready;
+  acc.classList.toggle('ready', ready);
+  acc.textContent = S.done ? 'Affaire classée ✔' : ready ? '⚖️  ACCUSER' : `Place les ${S.P.n} personnages pour accuser`;
+}
+
+function renderHint() {
+  const box = $('#hintBox');
+  if (!hint) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<span class="hi">${hint.icon || '💡'}</span><div class="hb">${hint.html}${hint.act ? '<button class="ha">Appliquer</button>' : ''}</div><button class="hx" aria-label="Fermer">✕</button>`;
+}
+
+function renderHeader() {
+  const P = S.P, D = DIFFS[P.diff];
+  $('#pTitle').textContent = P.title;
+  $('#pStory').textContent = P.story;
+  const tag = S.daily ? `Énigme du jour · ${new Date(S.daily + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` : `Affaire n° ${hashSeed(P.seed) % 9000 + 1000}`;
+  $('#subTitle').textContent = `${tag} · ${D.label} ${P.n}×${P.n}`;
+  $('#timer').textContent = fmtTime(S.elapsed);
+}
+
+function update() { renderGrid(); renderPeople(); renderTools(); renderHint(); saveGame(); }
+function renderAll() { sizeGrid(); renderHeader(); renderLegend(); update(); }
+
+let toastT = null;
+function toast(msg, ms = 2200) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 10 — INTERACTIONS
+   --------------------------------------------------------------------- */
+function onCell(c) {
+  if (!S || S.done) return;
+  const P = S.P, who = personAt(c), blocked = isBlocked(P, c);
+  // Mode Croix : chaque toucher pose ou retire une croix
+  if (S.mode === 'cross') {
+    if (who >= 0) return toast('Une personne est déjà sur cette case.');
+    if (blocked) return toast('Case bloquée : personne ne peut s’y tenir.');
+    commit(() => { S.x[c] = S.x[c] ? 0 : 1; if (S.x[c]) S.cn[c] = 0; });
+    vibrate(8); return;
+  }
+  // Mode Notes : petite initiale du personnage sélectionné
+  if (S.mode === 'note') {
+    if (who >= 0) return toast('Retire d’abord la personne pour annoter.');
+    if (blocked) return toast('Case bloquée : inutile de l’annoter.');
+    if (S.sel < 0) return toast('Choisis d’abord un personnage dans la liste.');
+    commit(() => { S.cn[c] ^= (1 << S.sel); });
+    vibrate(8); return;
+  }
+  if (S.sel >= 0) {
+    if (blocked) { vibrate([20, 40, 20]); return toast(`Case bloquée (${OBJ[P.obj[c]].nom.toLowerCase()}) : personne ne peut s’y tenir.`); }
+    const p = S.sel;
+    if (who === p) { commit(() => { S.place[p] = -1; }); tutoEvent('remove'); vibrate(10); return; }
+    popCell = c;
+    commit(() => { if (who >= 0) S.place[who] = -1; S.place[p] = c; S.sel = -1; clearNotesAround(c); });
+    vibrate(12);
+    if (conflicts().has(p)) { vibrate([30, 50, 30]); toast('Conflit : une seule personne par rangée et par colonne.'); }
+    tutoEvent('place');
+    if (allPlaced()) toast('Tout le monde est placé : à toi d’accuser ! ⚖️', 2600);
+    return;
+  }
+  if (who >= 0) { commit(() => { S.place[who] = -1; }); tutoEvent('remove'); vibrate(10); return; }
+  // Aucun personnage sélectionné : un toucher pose ou retire une croix
+  if (blocked) return toast('Case bloquée : personne ne peut s’y tenir.');
+  commit(() => { S.x[c] = S.x[c] ? 0 : 1; if (S.x[c]) S.cn[c] = 0; });
+  vibrate(8);
+  if (S.x[c] && !prefs.crossTip) { prefs.crossTip = true; savePrefs(); toast('Croix posée ✕ (touche encore pour l’enlever)'); }
+}
+// Une personne placée remplit sa rangée et sa colonne de croix : on y efface les notes
+function clearNotesAround(c) {
+  const n = S.P.n, r = (c / n) | 0, k = c % n;
+  for (let i = 0; i < n; i++) { S.cn[r * n + i] = 0; S.cn[i * n + k] = 0; }
+}
+function onPerson(i) {
+  if (!S || S.done) return;
+  S.sel = S.sel === i ? -1 : i;
+  if (S.sel >= 0 && S.mode === 'cross') S.mode = 'note'; // choisir quelqu'un = vouloir le noter (mode par défaut)
+  hint = hint && hint.keep ? hint : null;
+  update(); vibrate(6);
+  if (S.sel >= 0) tutoEvent('select');
+}
+function undo() { if (!S.hist.length) return; S.fut.push(snap()); restore(S.hist.pop()); S.sel = -1; hint = null; flash = null; update(); }
+function redo() { if (!S.fut.length) return; S.hist.push(snap()); restore(S.fut.pop()); S.sel = -1; hint = null; flash = null; update(); }
+function clearAll() {
+  if (S.done) return;
+  if (S.place.every(c => c < 0) && !S.x.some(Boolean) && !S.cn.some(Boolean)) return toast('La grille est déjà vide.');
+  commit(() => { S.place.fill(-1); S.x.fill(0); S.cn.fill(0); S.sel = -1; });
+  toast('Grille effacée (Annuler pour revenir).');
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 11 — INDICES ET VÉRIFICATION
+   L'indice suit le raisonnement du solveur logique, une déduction à la fois.
+   --------------------------------------------------------------------- */
+// Explication d'une déduction du solveur, avec les cases nommées (B4, C7…)
+function stepWhy(st) {
+  const P = S.P, nm = i => `<b>${esc(P.people[i].name)}</b>`, q = cl => `« ${esc(clueText(cl, P))} »`;
+  const few = (cells, pre) => (cells.length <= 6 ? `${pre} ${cellsFr(cells, 'ou')}` : `sur ${cells.length} cases`);
+  const src = ru => `${ru.txt ? 'Témoignage' : 'Règle de la scène'} « ${esc(ruleText(ru))} »`;
+  const axes = (axis, idxs) => (axis ? 'les colonnes ' + listFr(idxs.map(i => COLS[i])) : 'les rangées ' + listFr(idxs.map(i => String(i + 1))));
+  switch (st.k) {
+    case 'unary':
+      // Beaucoup de cases restantes : on cite seulement le témoignage
+      if (st.cl.t !== 'onlyon' && st.p === st.cl.a && st.left.length > 6) return `D'après ${q(st.cl)}, ${nm(st.p)} ne peut être que ${esc(clueZone(st.cl))}.`;
+      if (st.cl.t !== 'onlyon' && st.p !== st.cl.a && st.cells.length > 6) return `D'après ${q(st.cl)}, ${nm(st.p)} est exclu${P.people[st.p].g === 'f' ? 'e' : ''} de ${st.cells.length} cases.`;
+      return st.p === st.cl.a
+      ? `D'après ${q(st.cl)}, ${nm(st.p)} ne peut être ${st.left.length <= 6 ? "qu'en " + cellsFr(st.left, 'ou') : 'que sur ' + st.left.length + ' cases'}.`
+      : st.cl.t === 'onlyon' ? `D'après ${q(st.cl)}, personne d'autre n'était ${OBJ[st.cl.obj].sur.m}.`
+      : `D'après ${q(st.cl)}, ${nm(st.p)} n'est pas ${few(st.cells, 'en')}.`;
+    case 'line': return `Toutes les places encore possibles pour ${nm(st.p)} sont dans ${lineName(st.axis, st.idx)}. Personne d'autre ne peut donc s'y trouver (${listFr(st.targets.map(nm))} ${st.targets.length > 1 ? 'en sont exclus' : 'en est exclu' + (P.people[st.targets[0]].g === 'f' ? 'e' : '')}).`;
+    case 'hidden': return `Dans ${lineName(st.axis, st.idx)}, seul${P.people[st.p].g === 'f' ? 'e' : ''} ${nm(st.p)} peut encore se placer : ${P.people[st.p].g === 'f' ? 'elle' : 'il'} y est forcément, donc ${st.left.length <= 6 ? 'en ' + cellsFr(st.left, 'ou') : 'dans cette ligne'}.`;
+    case 'arc': {
+      const cl = st.cl;
+      if (cl.t === 'alone' && st.p !== cl.a) return `D'après ${q(cl)}, ${nm(st.p)} ne peut pas être dans la même pièce que ${nm(cl.a)} : ${nm(st.p)} n'est donc pas ${few(st.cells, 'en')}.`;
+      return `D'après ${q(cl)} : si ${nm(st.p)} était ${few(st.cells, 'en')}, ${nm(st.other)} n'aurait plus aucune place possible (en comptant une personne par rangée et par colonne). ${nm(st.p)} n'y est donc pas.`;
+    }
+    case 'hallN': return `${listFr(st.ps.map(nm))} ne peuvent occuper que ${axes(st.axis, st.idxs)}. Ces lignes leur sont réservées : personne d'autre ne peut y être.`;
+    case 'hallH': return `${axes(st.axis, st.idxs)[0].toUpperCase() + axes(st.axis, st.idxs).slice(1)} ne peuvent accueillir que ${listFr(st.ps.map(nm))}. Ces personnes y sont donc forcément.`;
+    case 'gFill': return `${src(st.ru)} : il faut quelqu'un ${esc(P.roomInfo[st.room].dans)}, et seul${P.people[st.p].g === 'f' ? 'e' : ''} ${nm(st.p)} peut encore y aller.`;
+    case 'gEmpty': return `${src(st.ru)} : les pièces déjà sûres d'être occupées suffisent, les autres restent vides.`;
+    case 'gMax': return `${src(st.ru)} : ${listFr(st.ps.map(nm))} sont forcément ${esc(P.roomInfo[st.room].dans)}, personne d'autre ne peut y entrer.`;
+    case 'gFull': return `${src(st.ru)} : ${st.ps.length ? listFr(st.ps.map(nm)) + ' la respectent forcément et le compte est atteint' : 'personne ne peut la respecter'}, les autres ne peuvent donc pas la respecter.`;
+    case 'gNeed': return `${src(st.ru)} : seuls ${listFr(st.ps.map(nm))} peuvent encore la respecter, et il en faut ${st.ps.length} : ils la respectent tous.`;
+  }
+  return '';
+}
+// Raison courte d'une exclusion, pour une ligne « Suspect : raison »
+function stepShort(st, ps) {
+  const P = S.P, nm = i => `<b>${esc(P.people[i].name)}</b>`, q = cl => `« ${esc(clueText(cl, P))} »`;
+  const src = ru => `${ru.txt ? 'témoignage' : 'règle de la scène'} « ${esc(ruleText(ru))} »`;
+  const axes = (axis, idxs) => (axis ? (idxs.length > 1 ? 'les colonnes ' : 'la colonne ') + listFr(idxs.map(i => COLS[i])) : (idxs.length > 1 ? 'les rangées ' : 'la rangée ') + listFr(idxs.map(i => String(i + 1))));
+  switch (st.k) {
+    case 'unary': return q(st.cl);
+    case 'line': return `toutes les places possibles de ${nm(st.p)} sont dans ${lineName(st.axis, st.idx)}, qui lui est donc réservée.`;
+    case 'hidden': return `${nm(st.p)} est la seule personne qui peut encore aller dans ${lineName(st.axis, st.idx)} : ${P.people[st.p].g === 'f' ? 'elle' : 'il'} y est forcément.`;
+    case 'arc': {
+      const cl = st.cl;
+      if (cl.t === 'alone' && st.p !== cl.a) return `${q(cl)} : personne ne partage la pièce de ${nm(cl.a)}.`;
+      const si = ps && ps.length > 1 ? (ps.every(x => P.people[x].g === 'f') ? 'si elles y étaient' : "s'ils y étaient") : (P.people[(ps && ps[0]) ?? st.p].g === 'f' ? 'si elle y était' : "s'il y était");
+      return `${q(cl)} : ${si}, ${nm(st.other)} n'aurait plus aucune place possible.`;
+    }
+    case 'hallN': return `${axes(st.axis, st.idxs)} sont réservées à ${listFr(st.ps.map(nm))} (ce sont leurs seules places possibles).`;
+    case 'hallH': return `seuls ${listFr(st.ps.map(nm))} peuvent occuper ${axes(st.axis, st.idxs)} : ils y sont forcément.`;
+    case 'gFill': return `${src(st.ru)} : ${nm(st.p)} doit aller ${esc(P.roomInfo[st.room].dans)}.`;
+    case 'gEmpty': return `${src(st.ru)} : cette pièce reste vide.`;
+    case 'gMax': return `${src(st.ru)} : ${listFr(st.ps.map(nm))} remplissent déjà ${esc(P.roomInfo[st.room].dans.replace(/^dans /, ''))}.`;
+    case 'gFull': case 'gNeed': return `${src(st.ru)} : le compte est déjà atteint par d'autres.`;
+  }
+  return '';
+}
+// « dans la véranda », « dans la cuisine ou le salon », « près d'un lit »… : ce que dit un témoignage
+function clueZone(cl) {
+  const t = clueText(cl, S.P);
+  const m = t.match(/\b(dans .+?|à côté .+?|au bord .+?|sur .+?)(,|\.|$)/);
+  return m ? m[1] : 'là où le dit son témoignage';
+}
+// Personnes dont une étape retire des cases
+function stepWho(st) {
+  switch (st.k) {
+    case 'unary': case 'arc': case 'hidden': case 'gFill': return [st.p];
+    case 'hallH': return st.ps;
+    default: return st.targets || [];
+  }
+}
+// Ce que le joueur sait déjà : ses placements et ses croix → candidats de départ
+function playerKnowledge() {
+  const P = S.P, n = P.n, N = n * n;
+  const busyR = new Set(), busyC = new Set(), occ = new Set();
+  S.place.forEach(c => { if (c >= 0) { busyR.add((c / n) | 0); busyC.add(c % n); occ.add(c); } });
+  const crossed = new Uint8Array(N);
+  for (let c = 0; c < N; c++) if (!occ.has(c) && (S.x[c] || isBlocked(P, c) || busyR.has((c / n) | 0) || busyC.has(c % n))) crossed[c] = 1;
+  const cand = [], placed = [];
+  for (let p = 0; p < n; p++) {
+    const a = new Uint8Array(N);
+    if (S.place[p] >= 0) a[S.place[p]] = 1;
+    else for (let c = 0; c < N; c++) if (!crossed[c] && !occ.has(c)) a[c] = 1;
+    cand.push(a); placed.push(S.place[p] >= 0);
+  }
+  return { cand, placed, crossed, occ };
+}
+// Première action concrète possible dans un état de candidats : placer > croix > notes
+function actionIn(snap, K) {
+  const P = S.P, n = P.n, N = n * n, free = [];
+  for (let p = 0; p < n; p++) if (S.place[p] < 0) free.push(p);
+  const list = p => { const L = []; for (let c = 0; c < N; c++) if (snap[p][c]) L.push(c); return L; };
+  for (const p of free) { const L = list(p); if (L.length === 1) return { kind: 'place', p, cells: L }; }
+  const dead = [];
+  for (let c = 0; c < N; c++) if (!K.crossed[c] && !K.occ.has(c) && !free.some(p => snap[p][c])) dead.push(c);
+  if (dead.length) return { kind: 'cross', cells: dead.slice(0, 3) }; // 3 cases au plus : l'explication reste lisible
+  for (const p of free) {
+    const L = list(p); if (L.length > 3) continue;
+    // Utile seulement si les notes du joueur pour p n'en disent pas déjà autant (notes ⊆ L)
+    const bit = 1 << p, set = new Set(L);
+    let noted = 0, outside = false;
+    for (let c = 0; c < N; c++) if (S.cn[c] & bit) { noted++; if (!set.has(c)) outside = true; }
+    if (!noted || outside) return { kind: 'note', p, cells: L };
+  }
+  return null;
+}
+function giveHint() {
+  if (S.done) return;
+  const P = S.P, n = P.n, nm = i => `<b>${esc(P.people[i].name)}</b>`;
+  const wrong = P.people.map((_, i) => i).filter(i => S.place[i] >= 0 && S.place[i] !== P.pos[i]);
+  const badX = P.pos.filter((c, i) => S.place[i] < 0 && S.x[c]);
+  if (wrong.length) {
+    // 1) Une erreur de placement passe avant tout
+    const i = wrong[0];
+    hint = { icon: '⚠️', html: `${nm(i)} n'est pas à la bonne place en ${cellsFr([S.place[i]])}. Retire${P.people[i].g === 'f' ? '-la' : '-le'} et repars des témoignages.`, gold: [S.place[i]], red: [], act: { kind: 'unplace', p: i } };
+  } else if (badX.length) {
+    // 2) Une croix posée sur la case de quelqu'un
+    hint = { icon: '⚠️', html: `Ta croix en ${cellsFr([badX[0]])} est fausse : quelqu'un se trouvait sur cette case. Enlève-la.`, gold: [badX[0]], red: [], act: { kind: 'uncross', cells: [badX[0]] } };
+  } else {
+    // 3) On repart de ce que le joueur a déjà trouvé et on cherche la prochaine action concrète
+    const K = playerKnowledge();
+    const res = logicSolve(P, P.clues, P.level, 'snap', K);
+    const tr = res.trace || [];
+    let act = actionIn(K.cand, K), at = -1;
+    for (let i = 0; !act && i < tr.length; i++) { act = actionIn(tr[i].snap, K); at = i; }
+    if (!act) {
+      hint = { icon: '⚖️', html: 'Tout le monde est correctement placé. Il ne reste qu’à désigner le coupable : le seul suspect dans la même pièce que la victime.', gold: [], red: [] };
+    } else {
+      // Étapes du raisonnement qui mènent à l'action (les 4 dernières utiles)
+      const who = act.p !== undefined ? [act.p] : null, cs = new Set(act.cells);
+      const why = [];
+      const free = []; for (let p = 0; p < n; p++) if (S.place[p] < 0) free.push(p);
+      const states = [K.cand].concat(tr.map(t => t.snap));
+      // Pour chaque suspect de ps, l'étape (avant upto) qui l'a exclu de chacune des cases ; une ligne par raison.
+      // D'abord les témoignages (le nom en gras suffit), puis les déductions.
+      const exclusionLines = (cells, ps, upto) => {
+        const groups = new Map();
+        for (const c of cells) for (const p of ps) {
+          let when = -1;
+          for (let i = 0; i < upto; i++) if (states[i][p][c] && !states[i + 1][p][c]) { when = i; break; }
+          if (when < 0) continue;
+          if (!groups.has(when)) groups.set(when, { ps: new Set(), cells: new Set() });
+          groups.get(when).ps.add(p); groups.get(when).cells.add(c);
+        }
+        const lines = [[], []];
+        [...groups.keys()].sort((x, y) => x - y).forEach(i => {
+          const g = groups.get(i), st = tr[i];
+          const part = cells.length > 1 && g.cells.size < cells.length ? ` (pour ${cellsFr([...g.cells])})` : '';
+          if (st.k === 'unary' && st.cl.a === st.p && g.ps.size === 1) {
+            const name = P.people[st.p].name, t = esc(clueText(st.cl, P));
+            lines[0].push(t.replace(esc(name), `<b>${esc(name)}</b>`).replace(/\.$/, '') + part + '.');
+          } else {
+            const r = stepShort(st, [...g.ps]), k = r + '|' + part, prev = lines[1].find(l => l.k === k);
+            if (prev) g.ps.forEach(q => prev.ps.push(q)); else lines[1].push({ k, ps: [...g.ps], part, r });
+          }
+        });
+        return [...lines[0], ...lines[1].map(l => `${listFr(l.ps.map(nm))}${l.part} : ${l.r}`)];
+      };
+      // Cases encore ouvertes (ni barrées, ni occupées, ni bloquées) parmi une liste
+      const openOf = cells => cells.filter(c => !K.crossed[c] && !K.occ.has(c));
+      const lineCellsOf = (axis, idxs) => { const L = []; for (let c = 0; c < n * n; c++) if (idxs.includes(axis ? c % n : (c / n) | 0)) L.push(c); return L; };
+      // Étape « seul X peut aller dans cette ligne / cette pièce » : pourquoi les autres n'y vont pas
+      const othersWhy = (st, i) => {
+        let zone, ps, label;
+        if (st.k === 'hidden') { zone = lineCellsOf(st.axis, [st.idx]); ps = [st.p]; label = lineName(st.axis, st.idx); }
+        else if (st.k === 'hallH') { zone = lineCellsOf(st.axis, st.idxs); ps = st.ps; label = st.axis ? 'ces colonnes' : 'ces rangées'; }
+        else if (st.k === 'gFill') { zone = []; for (let c = 0; c < n * n; c++) if (P.rooms[c] === st.room) zone.push(c); ps = [st.p]; label = P.roomInfo[st.room].nom.toLowerCase(); }
+        else return '';
+        const open = openOf(zone), others = free.filter(q => !ps.includes(q));
+        const L = exclusionLines(open, others, i);
+        if (!L.length) return '';
+        const crossedNote = open.length < zone.filter(c => !isBlocked(P, c)).length ? ` Les autres cases de ${esc(label)} sont déjà barrées ou prises ; il reste ${cellsFr(open, 'et')}.` : '';
+        return `<div class="hsub">Pourquoi personne d'autre :${crossedNote}<ul>${L.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
+      };
+      if (act.kind === 'cross') why.push(...exclusionLines(act.cells, free, at + 1));
+      for (let i = at; act.kind !== 'cross' && i >= 0 && why.length < 4; i--) {
+        const st = tr[i]; if (st.k === 'place' || st.k === 'block') continue;
+        const hit = who ? stepWho(st).some(p => who.includes(p)) : (st.cells || []).some(c => cs.has(c));
+        if (hit) { const t = stepWhy(st); if (t && !why.includes(t)) why.unshift(t + othersWhy(st, i)); }
+      }
+      if (!why.length && at < 0) why.push('Avec les croix déjà posées et les rangées et colonnes occupées, il ne reste que ces cases.');
+      let head;
+      if (act.kind === 'place') head = `Place ${nm(act.p)} en ${cellsFr(act.cells)}.`;
+      else if (act.kind === 'cross') head = `Mets une croix en ${cellsFr(act.cells)} : personne ne peut s'y trouver.`;
+      else head = `${nm(act.p)} ne peut être qu'en ${cellsFr(act.cells, 'ou')}. Note-${P.people[act.p].g === 'f' ? 'la' : 'le'} sur ${act.cells.length > 1 ? 'ces cases' : 'cette case'}.`;
+      const tag = act.kind === 'cross' ? 'ul' : 'ol';
+      const body = why.length ? `${act.kind === 'cross' ? '<p class="hs">Pourquoi chacun est exclu :</p>' : ''}<${tag} class="why">${why.map(t => `<li>${t}</li>`).join('')}</${tag}>` : '';
+      hint = { icon: act.kind === 'place' ? '📍' : act.kind === 'cross' ? '✕' : '✏️', html: `<p class="hh">${head}</p>${body}`, gold: act.kind === 'cross' ? [] : act.cells, red: act.kind === 'cross' ? act.cells : [], act };
+    }
+  }
+  S.hints++; stats.hints = (stats.hints || 0) + 1; saveStats();
+  flash = null; update();
+  $('#hintBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+// Bouton « Appliquer » : fait sur la grille ce que l'indice propose
+function applyHint() {
+  if (!hint || !hint.act || S.done) return;
+  const a = hint.act, n = S.P.n, N = n * n;
+  commit(() => {
+    if (a.kind === 'unplace') S.place[a.p] = -1;
+    else if (a.kind === 'uncross') a.cells.forEach(c => { S.x[c] = 0; });
+    else if (a.kind === 'cross') a.cells.forEach(c => { S.x[c] = 1; S.cn[c] = 0; });
+    else if (a.kind === 'note') { const bit = 1 << a.p; for (let c = 0; c < N; c++) S.cn[c] &= ~bit; a.cells.forEach(c => { S.cn[c] |= bit; S.x[c] = 0; }); }
+    else if (a.kind === 'place') { const c = a.cells[0]; S.place[a.p] = c; S.x[c] = 0; S.cn[c] = 0; popCell = c; clearNotesAround(c); }
+  });
+  vibrate(10);
+  if (allPlaced()) toast('Tout le monde est placé : à toi d’accuser ! ⚖️', 2600);
+}
+function check() {
+  if (S.done) return;
+  const P = S.P, wrong = new Set(), right = new Set();
+  S.place.forEach((c, i) => { if (c < 0) return; (c === P.pos[i] ? right : wrong).add(i); });
+  S.checks++;
+  if (!right.size && !wrong.size) return toast('Rien à vérifier pour l’instant.');
+  flash = { wrong, right }; hint = null; update();
+  if (wrong.size) { vibrate([30, 60, 30]); toast(`${wrong.size} erreur${wrong.size > 1 ? 's' : ''} (en rouge). ${right.size} bien placé${right.size > 1 ? 's' : ''}.`); }
+  else { vibrate(15); toast(`Aucune erreur : ${right.size} bien placé${right.size > 1 ? 's' : ''} ✔`); }
+  setTimeout(() => { if (flash) { flash = null; renderGrid(); } }, 2500);
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 12 — ACCUSATION, VICTOIRE, STATISTIQUES
+   --------------------------------------------------------------------- */
+function openAccuse() {
+  if (!allPlaced() || S.done) return;
+  const P = S.P;
+  const btns = P.people.map((p, i) => i === P.victim ? '' : `<button data-acc="${i}"><div class="avw">${faceOf(i)}</div>${esc(p.name)}</button>`).join('');
+  openSheet(`<h2>⚖️ Qui est le meurtrier ?</h2><p>Rappel : le coupable est le seul suspect qui se trouve dans la même pièce que <b>${esc(P.people[P.victim].name)}</b>, seul avec la victime.</p><div class="suspects">${btns}</div><button class="btn" data-close style="margin-top:12px;justify-content:center">Revenir à la grille</button>`);
+}
+function accuse(i) {
+  const P = S.P;
+  const gridOk = S.place.every((c, k) => c === P.pos[k]);
+  if (!gridOk) {
+    S.wrongAcc++; vibrate([40, 60, 40]); saveGame();
+    return openSheet(`<div class="stamp">CLASSEMENT REFUSÉ</div><p>Le juge n'est pas convaincu : ta reconstitution de la scène comporte au moins une erreur. Utilise <b>Vérifier</b> ou <b>Indice</b>, puis reviens accuser.</p><button class="btn pri" data-close>Retour à l'enquête</button>`);
+  }
+  if (i !== P.murderer) {
+    S.wrongAcc++; vibrate([40, 60, 40]); saveGame();
+    const vr = P.roomInfo[P.rooms[P.pos[P.victim]]];
+    return openSheet(`<div class="stamp">MAUVAISE PISTE</div><p>${esc(P.people[i].name)} a un alibi. Regarde bien qui se trouve ${esc(vr.dans)}, avec la victime.</p><button class="btn pri" data-close>Reprendre</button>`);
+  }
+  win();
+}
+function win() {
+  const P = S.P, d = P.diff, t = Math.floor(S.elapsed);
+  S.done = true; S.sel = -1; hint = null;
+  stats.wins[d] = (stats.wins[d] || 0) + 1;
+  const record = !stats.best[d] || t < stats.best[d];
+  if (record) stats.best[d] = t;
+  if (S.daily) {
+    if (stats.lastDaily !== S.daily) {
+      stats.streak = stats.lastDaily === dayBefore(S.daily) ? stats.streak + 1 : 1;
+      stats.lastDaily = S.daily; stats.bestStreak = Math.max(stats.bestStreak || 0, stats.streak);
+    }
+  }
+  saveStats(); update(); vibrate([20, 40, 20, 40, 60]);
+  const M = P.people[P.murderer], V = P.people[P.victim], room = P.roomInfo[P.rooms[P.pos[P.victim]]];
+  openSheet(`<div class="stamp ok">AFFAIRE CLASSÉE</div>
+    <p style="text-align:center"><b>${esc(M.name)}</b> était ${M.g === 'f' ? 'seule' : 'seul'} avec ${esc(V.name)} ${esc(room.dans)}. ${M.g === 'f' ? 'Elle' : 'Il'} est ${M.g === 'f' ? 'confondue' : 'confondu'} !</p>
+    <div class="big"><div><b>${fmtTime(t)}</b><span>Temps${record ? ' · record !' : ''}</span></div><div><b>${S.hints}</b><span>Indices utilisés</span></div><div><b>${S.wrongAcc}</b><span>Fausses accusations</span></div></div>
+    ${S.daily ? `<p style="text-align:center">🔥 Série de jours : <b>${stats.streak}</b></p>` : ''}
+    <button class="btn pri" data-act="new">Nouvelle énigme <small>${DIFFS[prefs.diff].label}</small></button>
+    <button class="btn" data-act="menu">☰ Menu</button>
+    <button class="btn" data-close>Voir la grille résolue</button>`);
+}
+function currentStreak() {
+  if (!stats.lastDaily) return 0;
+  const t = todayStr();
+  return stats.lastDaily === t || stats.lastDaily === dayBefore(t) ? stats.streak : 0;
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 13 — FENÊTRES (menu, règles, statistiques) ET NOUVELLES PARTIES
+   --------------------------------------------------------------------- */
+function openSheet(html) { $('#sheet').innerHTML = html; $('#modal').hidden = false; $('#sheet').scrollTop = 0; }
+function closeSheet() { $('#modal').hidden = true; }
+
+function openMenu() {
+  const seg = DIFF_KEYS.map(k => `<button data-diff="${k}" class="${prefs.diff === k ? 'on' : ''}">${DIFFS[k].label}<small>${DIFFS[k].n}×${DIFFS[k].n}</small></button>`).join('');
+  const doneToday = S && S.daily === todayStr() && S.done && S.P.diff === prefs.diff;
+  openSheet(`<h2>Menu</h2>
+    <div style="font-size:13px;color:var(--muted)">Difficulté</div><div class="seg">${seg}</div>
+    <button class="btn pri" data-act="new">🔎 Nouvelle énigme</button>
+    <button class="btn" data-act="daily">📅 Énigme du jour <small>${doneToday ? 'résolue ✔' : todayStr().split('-').reverse().slice(0, 2).join('/')}</small></button>
+    <button class="btn" data-act="rules">📜 Règles</button>
+    <button class="btn" data-act="tuto">🎓 Tutoriel</button>
+    <button class="btn" data-act="stats">📊 Statistiques <small>🔥 ${currentStreak()}</small></button>
+    <button class="btn" data-act="theme">${prefs.theme === 'dark' ? '☀️ Thème clair' : '🌙 Thème sombre'}</button>
+    <button class="btn" data-close style="justify-content:center">Fermer</button>`);
+}
+function openRules() {
+  const sw = (bg, inner, extra = '') => `<span class="legend-demo ${extra}" style="background:${bg}">${inner}</span>`;
+  openSheet(`<h2>📜 Règles</h2>
+    <p>Un meurtre vient d'être commis. La scène est une grille découpée en <b>pièces</b> (chacune sa couleur, séparées par des murs épais). Il y a autant de personnages que de rangées : des suspects et une victime ✝.</p>
+    <h3>Placement</h3><ul>
+      <li>Chaque personnage occupe une case.</li>
+      <li><b>Une seule personne par rangée et par colonne.</b></li>
+      <li>On peut se tenir sur une <span class="ico">${ART.obj('chaise')}</span> chaise, un <span class="ico">${ART.obj('tapis')}</span> tapis ou un <span class="ico">${ART.obj('lit')}</span> lit.</li>
+      <li>Personne ne peut se tenir sur une case bloquée : <span class="ico">${ART.obj('table')}</span> table, <span class="ico">${ART.obj('etagere')}</span> étagère, <span class="ico">${ART.obj('plante')}</span> plante, <span class="ico">${ART.obj('statue')}</span> statue, <span class="ico">${ART.obj('vitrine')}</span> vitrine.</li></ul>
+    <h3>Témoignages</h3><ul>
+      <li>Le <b>nord</b> est en haut, l'<b>ouest</b> à gauche. Les rangées se comptent depuis le haut, les colonnes depuis la gauche.</li>
+      <li>« À côté » = case voisine par un côté (pas en diagonale), dans la même pièce : on n'est pas « à côté » d'un objet de l'autre côté d'un mur.</li>
+      <li>« Juste au nord de B » = dans la rangée située juste au-dessus de celle de B (forcément une autre colonne).</li>
+      <li>« Voisins en diagonale » = cases qui se touchent par un coin.</li>
+      <li>« Seul dans sa pièce » = aucune autre personne, victime comprise, dans cette pièce.</li>
+      <li>Un témoignage respecté se grise, un témoignage contredit passe en rouge.</li></ul>
+    <h3>Le coupable</h3>
+    <p>Certaines énigmes ajoutent une ou deux <b>règles de la scène</b>, valables pour tout le monde (par exemple « Exactement une pièce est vide » ou « Aucune pièce n'abrite plus de deux personnes »). Elles s'affichent en haut des témoignages.</p>
+    <p>Le meurtrier est <b>le seul suspect qui se trouve dans la même pièce que la victime</b>, seul avec elle. Quand tout le monde est placé, touche <b>Accuser</b>.</p>
+    <h3>Commandes</h3><ul>
+      <li>Touche un personnage, puis une case pour l'y placer. Touche-le de nouveau sur la grille pour le retirer.</li>
+      <li><b>Croix</b> : passe en mode <b>✕ Croix</b> (sous la grille), puis touche les cases à exclure. Touche encore pour enlever. En mode Placer, toucher une case vide sans personnage sélectionné pose aussi une croix.</li>
+      <li>Quand tu places un personnage, des <b>croix grises</b> apparaissent automatiquement sur sa rangée et sa colonne. Elles disparaissent si tu le retires.</li>
+      <li><b>Notes</b> : passe en mode <b>Notes</b>, choisis un personnage et touche une case pour y inscrire sa petite initiale (candidat possible).</li>
+      <li>La grille reste affichée en haut pendant que tu fais défiler les témoignages.</li>
+      <li>Les rangées et colonnes déjà occupées sont hachurées. Les conflits clignotent en rouge.</li>
+      <li><b>Indice</b> te dit quoi faire ensuite (placer quelqu'un, poser des croix ou noter 2-3 cases), en nommant les cases (colonnes A, B, C…, rangées 1, 2, 3…) et en expliquant pourquoi. <b>Appliquer</b> le fait pour toi. <b>Vérifier</b> montre les erreurs.</li></ul>
+    <p>Chaque énigme a une solution unique, trouvable par pure logique, sans deviner.</p>
+    <button class="btn pri" data-close>Compris</button>`);
+}
+function openStats() {
+  const rows = DIFF_KEYS.map(k => `<tr><td>${DIFFS[k].label}</td><td>${stats.wins[k] || 0}</td><td>${stats.played[k] || 0}</td><td>${stats.best[k] ? fmtTime(stats.best[k]) : '—'}</td></tr>`).join('');
+  const totalW = DIFF_KEYS.reduce((s, k) => s + (stats.wins[k] || 0), 0);
+  openSheet(`<h2>📊 Statistiques</h2>
+    <div class="big"><div><b>${totalW}</b><span>Victoires</span></div><div><b>🔥 ${currentStreak()}</b><span>Série de jours</span></div><div><b>${stats.bestStreak || 0}</b><span>Meilleure série</span></div></div>
+    <table class="stats"><tr><th>Difficulté</th><th>Victoires</th><th>Parties</th><th>Meilleur temps</th></tr>${rows}</table>
+    <p style="font-size:12px;color:var(--muted)">La série augmente chaque jour où tu résous une énigme du jour. Données stockées uniquement sur cet appareil.</p>
+    <button class="btn pri" data-close>Fermer</button>`);
+}
+
+// Lance une nouvelle partie (génération différée pour afficher le chargement)
+// La génération tourne dans un Web Worker (l'écran ne se fige pas) ;
+// à défaut, elle tourne directement dans la page.
+let worker = null, jobId = 0; const jobs = {};
+try {
+  const src = $('#core-src').textContent + `
+    onmessage = e => { try { postMessage({ id: e.data.id, P: generatePuzzle(e.data.diff, e.data.seed) }); }
+      catch (err) { postMessage({ id: e.data.id, err: String(err) }); } };`;
+  worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+  worker.onmessage = e => { const j = jobs[e.data.id]; delete jobs[e.data.id]; if (!j) return; e.data.P ? j.ok(e.data.P) : j.ko(e.data.err); };
+  worker.onerror = () => { worker = null; for (const id in jobs) { const j = jobs[id]; delete jobs[id]; j.retry(); } };
+} catch (e) { worker = null; }
+function genSync(diff, seed) { return new Promise((ok, ko) => setTimeout(() => { try { ok(generatePuzzle(diff, seed)); } catch (e) { ko(e); } }, 30)); }
+function genAsync(diff, seed) {
+  if (!worker) return genSync(diff, seed);
+  return new Promise((ok, ko) => { const id = ++jobId; jobs[id] = { ok, ko, retry: () => genSync(diff, seed).then(ok, ko) }; worker.postMessage({ id, diff, seed }); });
+}
+const randomSeed = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+// Énigme suivante préparée à l'avance pour la difficulté choisie
+const ahead = {};
+function prefetch(diff) { if (!ahead[diff]) { ahead[diff] = genAsync(diff, randomSeed()); ahead[diff].catch(() => { delete ahead[diff]; }); } }
+
+function startGame(diff, daily) {
+  closeSheet();
+  $('#loading').hidden = false;
+  let job;
+  if (!daily && ahead[diff]) { job = ahead[diff]; delete ahead[diff]; }
+  else job = genAsync(diff, daily ? 'jour-' + daily : randomSeed());
+  job.then(P => {
+    S = newState(P, daily); hint = null; flash = null;
+    stats.played[diff] = (stats.played[diff] || 0) + 1; saveStats();
+    $('#loading').hidden = true;
+    renderAll(); window.scrollTo({ top: 0 });
+    if (!prefs.tuto) startTuto();
+    setTimeout(() => prefetch(diff), 500);
+  }).catch(() => { $('#loading').hidden = true; toast('Erreur de génération, réessaie.'); });
+}
+function startDaily() {
+  const t = todayStr();
+  if (S && S.daily === t && S.P.diff === prefs.diff) { closeSheet(); return toast(S.done ? 'Énigme du jour déjà résolue ✔ Reviens demain !' : 'Tu es déjà sur l’énigme du jour.'); }
+  startGame(prefs.diff, t);
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 14 — TUTORIEL INTERACTIF (premier lancement)
+   --------------------------------------------------------------------- */
+const TUTO = [
+  { t: '#grid', text: 'Voici la scène du crime. Chaque couleur est une <b>pièce</b>, entourée de murs épais. Son nom abrégé figure dans un coin, la légende est juste dessous.' },
+  { t: '#legend', text: 'Les objets comptent : on peut se tenir sur une chaise, un tapis ou un lit, mais <b>jamais</b> sur une table, une étagère, une plante, une statue ou une vitrine.' },
+  { t: '#people', text: 'Chaque personnage livre un témoignage. <b>Touche un personnage</b> pour le sélectionner.', wait: 'select' },
+  { t: '#grid', text: '<b>Touche maintenant une case</b> pour l’y placer. Règle d’or : une seule personne par rangée et par colonne.', wait: 'place' },
+  { t: '#grid', text: 'Bien ! <b>Touche-le de nouveau</b> sur la grille pour le retirer.', wait: 'remove' },
+  { t: '#modes', text: 'Trois modes sous la grille : <b>Placer</b>, <b>Croix ✕</b> pour exclure des cases d’un simple toucher, et <b>Notes</b> pour noter l’initiale d’un candidat. Quand tu places quelqu’un, sa rangée et sa colonne se remplissent de croix grises.' },
+  { t: '.tools', text: '<b>Indice</b> te dit quoi faire ensuite, case par case (ex. « Mets une croix en B4 »), et pourquoi. <b>Vérifier</b> signale les erreurs, <b>Annuler</b> revient en arrière.' },
+  { t: '#bAccuse', text: 'Quand tout le monde est placé, <b>accuse</b> le meurtrier : le seul suspect qui se trouve dans la même pièce que la victime, seul avec elle. Bonne enquête, inspecteur !' }
+];
+let tutoI = -1;
+// Le tutoriel fait placer un personnage : il passe en mode Placer, puis revient au mode Notes (mode par défaut)
+let tutoPlaceMode = false;
+function startTuto() { closeSheet(); tutoI = 0; S.sel = -1; S.mode = 'place'; tutoPlaceMode = true; update(); showTuto(); }
+function showTuto() {
+  document.querySelectorAll('.tuto-focus').forEach(e => e.classList.remove('tuto-focus'));
+  $('#gridWrap').classList.remove('tuto-lift');
+  if (tutoI < 0 || tutoI >= TUTO.length) { $('#tutoBox').hidden = true; tutoI = -1; prefs.tuto = true; savePrefs(); if (tutoPlaceMode) { tutoPlaceMode = false; S.mode = 'note'; S.sel = -1; update(); } return; }
+  const st = TUTO[tutoI], el = $(st.t);
+  el.classList.add('tuto-focus');
+  $('#gridWrap').classList.toggle('tuto-lift', !!el.closest('#gridWrap'));
+  el.scrollIntoView({ block: 'start' });
+  const box = $('#tutoBox');
+  box.hidden = false;
+  $('#tutoText').innerHTML = st.text;
+  $('#tutoStep').textContent = `${tutoI + 1} / ${TUTO.length}`;
+  $('#tutoNext').hidden = !!st.wait;
+  $('#tutoNext').textContent = tutoI === TUTO.length - 1 ? 'Commencer' : 'Suivant';
+  // La bulle se place juste sous l'élément montré (ou au-dessus s'il est bas),
+  // jamais collée au bas de l'écran : sur l'écran d'accueil, le bas peut être masqué.
+  requestAnimationFrame(() => {
+    const r = el.getBoundingClientRect(), bh = box.offsetHeight, vh = innerHeight;
+    let top = r.bottom + 10;
+    if (top + bh > vh * 0.82) top = r.top - bh - 10;
+    top = Math.max(10, Math.min(top, vh * 0.82 - bh));
+    box.style.top = top + 'px';
+  });
+}
+function tutoEvent(kind) {
+  if (tutoI < 0) return;
+  const st = TUTO[tutoI];
+  if (st.wait === kind) { tutoI++; setTimeout(showTuto, 250); }
+}
+
+/* ---------------------------------------------------------------------
+   MODULE 15 — DÉMARRAGE ET ÉVÉNEMENTS
+   --------------------------------------------------------------------- */
+function applyTheme() {
+  document.documentElement.dataset.theme = prefs.theme;
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', prefs.theme === 'light' ? '#ffffff' : '#0f1014');
+}
+function bind() {
+  $('#grid').addEventListener('click', e => { const el = e.target.closest('.cell'); if (el) onCell(+el.dataset.c); });
+  $('#people').addEventListener('click', e => { const el = e.target.closest('.pp'); if (el) onPerson(+el.dataset.p); });
+  $('#modes').addEventListener('click', e => {
+    const b = e.target.closest('[data-mode]'); if (!b || !S) return;
+    S.mode = b.dataset.mode;
+    if (S.mode === 'cross') S.sel = -1;
+    update(); vibrate(6);
+    toast({ place: 'Placer : touche un personnage puis une case.', cross: 'Croix : touche les cases à exclure (encore une fois pour enlever).', note: 'Notes : choisis un personnage puis touche une case pour noter son initiale.' }[S.mode]);
+  });
+  $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bClear').onclick = clearAll;
+  $('#bHint').onclick = giveHint; $('#bCheck').onclick = check;
+  $('#bAccuse').onclick = openAccuse; $('#bMenu').onclick = openMenu;
+  $('#pStory').onclick = () => $('#pStory').classList.toggle('clamp');
+  $('#hintBox').addEventListener('click', e => { if (e.target.closest('.hx')) { hint = null; update(); } else if (e.target.closest('.ha')) applyHint(); });
+  $('#modal').addEventListener('click', e => {
+    if (e.target === $('#modal') || e.target.closest('[data-close]')) return closeSheet();
+    const d = e.target.closest('[data-diff]');
+    if (d) { prefs.diff = d.dataset.diff; savePrefs(); prefetch(prefs.diff); return openMenu(); }
+    const a = e.target.closest('[data-acc]'); if (a) return accuse(+a.dataset.acc);
+    const act = e.target.closest('[data-act]'); if (!act) return;
+    switch (act.dataset.act) {
+      case 'new': return startGame(prefs.diff, null);
+      case 'daily': return startDaily();
+      case 'rules': return openRules();
+      case 'stats': return openStats();
+      case 'menu': return openMenu();
+      case 'tuto': return startTuto();
+      case 'theme': prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark'; savePrefs(); applyTheme(); renderAll(); return openMenu();
+    }
+  });
+  $('#tutoNext').onclick = () => { tutoI++; showTuto(); };
+  $('#tutoSkip').onclick = $('#tutoClose').onclick = () => { tutoI = -1; showTuto(); };
+  window.addEventListener('resize', () => { if (S) { sizeGrid(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+  // Empêche le zoom par pincement et le double-tap sur iOS
+  document.addEventListener('gesturestart', e => e.preventDefault());
+  let lastTouch = 0;
+  document.addEventListener('touchend', e => { const now = Date.now(); if (now - lastTouch < 320 && !e.target.closest('.sheet')) e.preventDefault(); lastTouch = now; }, { passive: false });
+  // Chronomètre (s'arrête quand l'app est en arrière-plan ou la partie finie)
+  let last = Date.now();
+  setInterval(() => {
+    const now = Date.now(), dt = (now - last) / 1000; last = now;
+    if (!S || S.done || document.hidden || tutoI >= 0 || dt > 5) return;
+    S.elapsed += dt; $('#timer').textContent = fmtTime(S.elapsed);
+    if (Math.floor(S.elapsed) % 5 === 0) saveGame();
+  }, 1000);
+}
+const ENGINE_V = 2; // à incrémenter quand le sens d'un indice change
+function boot() {
+  applyTheme(); bind();
+  const g = Store.get('game', null);
+  // Une partie enregistrée par une ancienne version des règles est abandonnée (ex. « à côté » à travers un mur)
+  if (g && g.P && g.P.clues && !g.done && g.engine === ENGINE_V) {
+    S = Object.assign(newState(g.P, g.daily), g, { sel: -1 });
+    if (!S.mode) S.mode = g.notes ? 'note' : 'place'; delete S.notes;
+    renderAll();
+    if (!prefs.tuto) startTuto();
+    setTimeout(() => prefetch(prefs.diff), 1500);
+  } else startGame(prefs.diff, null);
+}
+boot();
+
+</script>
+<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
