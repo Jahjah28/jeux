@@ -282,7 +282,8 @@ function recevoir(n) {
   if (!a || a.code !== n.code || a.manche !== n.manche) chargerNotes();
   else if (!estSolo) {
     if (a.phase === 'attente' && n.phase === 'pose') toast(`${n.adv} a rejoint la partie !`);
-    if (n.advLog && a.advLog && n.advLog.length > a.advLog.length) { const c = n.advLog.at(-1); toast(c.t === 's' ? `${n.adv} : rayon en ${c.c + 1}, sortie en ${c.r.s + 1}` : c.t === 'd' ? `${n.adv} a envoyé un drone` : c.ok ? `${n.adv} a trouvé tes sculptures !` : `${n.adv} s'est trompé·e : tu joues deux fois`); }
+    if (n.phase === 'fin' && n.advRev && !a.advRev && !n.rev) toast(`${n.adv} veut rejouer`);
+    if (n.advLog && a.advLog && n.advLog.length > a.advLog.length) { const c = n.advLog.at(-1); if (!c.ok && n.phase === 'jeu') toast(c.t === 's' ? `${n.adv} : rayon en ${c.c + 1}, sortie en ${c.r.s + 1}` : c.t === 'd' ? `${n.adv} a envoyé un drone` : `${n.adv} s'est trompé·e : tu joues deux fois`); }
   }
   if (!estSolo && E.monComplet === false && E.pieces && completee !== E.code + E.manche) {   // table envoyée avant la v 2 : la compléter une fois
     completee = E.code + E.manche; rpc('poser', {...acces(), p_pieces: E.pieces, p_rep: reponses(E.pieces)}).then(() => sonder(), () => { completee = ''; });
@@ -332,9 +333,22 @@ function rendre() {
   app.classList.toggle('libre', !E);
   app.innerHTML = !E ? accueil() : E.phase === 'attente' ? attente() : E.phase === 'pose' ? pose() : E.phase === 'jeu' ? (E.g != null ? guide() : jeu()) : fin();
   const n = $('.defile'); if (n) { n.dataset.e = E?.phase; n.scrollTop = sc; }
-  if (E?.advParti && departVu !== E.code) { departVu = E.code; feuilleOuvre(`<h2>${esc(E.adv)} a quitté la partie</h2><p>Vous ne pouvez plus la continuer. Tu peux la quitter aussi, ou rester pour relire ce que tu as trouvé.</p><button class="b p large" data-a="partirOui">Quitter la partie</button><button class="b large" data-a="ferme">Rester</button>`); }
+  if (E && !estSolo) annoncer();
 }
-let departVu = '';
+// Moments importants d'une partie à deux : une feuille, montrée une seule fois, même si le jeu était fermé quand c'est arrivé.
+function annoncer() {
+  const x = esc(E.adv), cle = E.phase === 'fin' ? 'fin' : E.advParti ? 'parti' : E.phase === 'jeu' && E.dernier ? 'dernier' : ''; if (!cle) return;
+  const id = `${E.code}.${E.manche}.${cle}.${E.advParti ? 1 : 0}`, vu = lire('annonce', ''); if (vu === id) return; ecrire('annonce', id);
+  const b = (a, t, p) => `<button class="b ${p ? 'p' : ''} large" data-a="${a}">${t}</button>`, partie = E.advParti ? `${x} a quitté la partie.` : '';
+  if (cle === 'fin' && vu === `${E.code}.${E.manche}.fin.0`) return feuilleOuvre(`<h2>${x} a quitté la partie</h2><p>Vous ne pouvez plus rejouer avec ce code. Tu peux encore regarder la salle.</p>${b('partirOui', 'Quitter', 1)}${b('ferme', 'Voir les salles')}`);
+  if (cle === 'fin') {
+    const g = E.gagnant, moi = E.log.some(l => l.t === 'p' && l.ok), lui = E.advLog.some(l => l.t === 'p' && l.ok);
+    return feuilleOuvre(`<h2>${g === 2 ? 'Égalité !' : g === E.moi ? 'Gagné !' : `${x} a gagné`}</h2><p>${g === 2 ? `${x} et toi avez trouvé toutes les sculptures.` : g === E.moi ? `Tu as trouvé toutes les sculptures de ${x}${E.dernier ? ', qui a manqué sa dernière chance' : ''}.` : `${x} a trouvé toutes tes sculptures${E.dernier ? ", et ta dernière chance n'a pas suffi" : ''}.`} ${partie}</p>${E.advParti ? '' : b('revanche', E.advRev ? `Rejouer, ${x} est d'accord` : 'Rejouer', 1)}${b('partirOui', 'Quitter', E.advParti)}${b('ferme', 'Voir les salles')}`);
+  }
+  if (cle === 'parti') return feuilleOuvre(`<h2>${x} a quitté la partie</h2><p>Vous ne pouvez plus la continuer. Tu peux la quitter aussi, ou rester pour relire ce que tu as trouvé.</p>${b('partirOui', 'Quitter la partie', 1)}${b('ferme', 'Rester')}`);
+  feuilleOuvre(E.tour === E.moi ? `<h2>${x} a trouvé !</h2><p>${x} a retrouvé toutes tes sculptures. Il te reste <b>un dernier coup</b> : propose ta solution.</p><p>Si elle est juste, c'est l'égalité. Sinon, ${x} gagne.</p>${b('ferme', 'Jouer mon dernier coup', 1)}`
+    : `<h2>Tu as trouvé !</h2><p>Tu as retrouvé toutes les sculptures de ${x}, qui a encore <b>un dernier coup</b>.</p><p>Si ${x} trouve aussi, c'est l'égalité. Sinon, tu gagnes.</p>${b('ferme', 'Attendre le résultat', 1)}`);
+}
 function accueil() {
   const p = lire('partie'), s = lire(choixFormat() === 'G' ? 'soloG' : 'solo');
   return `<div class="defile"><div class="accueil"><svg class="scene" viewBox="0 0 900 400"><rect width="900" height="400" fill="#1a1a19"/><path d="M190 0H290L420 400H60ZM610 0H710L860 400H470Z" fill="#fff" opacity=".045"/><g transform="translate(0 -30)"><g fill="none" stroke-width="22" opacity=".32"><path d="M0 150H250" stroke="#fff"/><path d="M250 150V270H450" stroke="#8fd19a"/><path d="M450 270H650" stroke="#c9a2ea"/><path d="M650 270V0" stroke="#f0b04f"/></g><path d="M0 150H250V270H650V0" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><g transform="translate(200 0)">${dessin('C', 2)}</g><g transform="translate(200 220)">${DESSIN.C}</g><g transform="translate(400 220)">${DESSIN.M}</g><g transform="translate(500 220)">${dessin('B', 3)}</g><g transform="translate(330 70) scale(.8)">${DESSIN.P}</g></g></svg>
@@ -369,8 +383,8 @@ function lignes(log, qui) {
     : `<span class="q">${l.ok ? 'Solution trouvée' : 'Proposition fausse'}<small>${l.r} sculpture${l.r > 1 ? 's' : ''} bien placée${l.r > 1 ? 's' : ''} sur ${ORDRE.length}</small></span>`) + '</button>').join('') || `<p class="aide" style="padding-top:14px">${qui}</p>`;
 }
 function jeu() {
-  const moi = E.tour === E.moi, statut = estSolo ? `${E.coups} coup${E.coups > 1 ? 's' : ''}` : moi ? (E.dernier ? 'Dernière chance : propose ta solution' : 'À toi de jouer') : `Au tour de ${esc(E.adv)}`;
-  let h = tete(statut, estSolo ? 'Entraînement' : `Partie contre ${esc(E.adv)}`);
+  const moi = E.tour === E.moi, statut = estSolo ? `${E.coups} coup${E.coups > 1 ? 's' : ''}` : moi ? (E.dernier ? 'Ton dernier coup' : 'À toi de jouer') : E.dernier ? 'Tu as trouvé !' : `Au tour de ${esc(E.adv)}`;
+  let h = tete(statut, estSolo ? 'Entraînement' : E.dernier ? (moi ? `${esc(E.adv)} a trouvé tes sculptures` : `${esc(E.adv)} joue son dernier coup`) : `Partie contre ${esc(E.adv)}`);
   if (!estSolo) h += `<div class="seg"><button data-o="chasse" class="${onglet === 'chasse' ? 'on' : ''}">Salle de ${esc(E.adv)}</button><button data-o="mer" class="${onglet === 'mer' ? 'on' : ''}">Ma salle</button></div>`;
   if (onglet === 'mer') {
     const l = E.advLog[choisi ?? E.advLog.length - 1];
@@ -381,7 +395,8 @@ function jeu() {
   if (l && l.t === 's' && nb) { const r = signal(carte(hyp), l.c), ok = memeEcho(r, l.r, E.complet); ch = r.chemin; info = ok ? 'Tes sculptures posées donnent bien cet écho.' : `Avec tes sculptures posées : sortie en ${r.s + 1}, ${r.t} s, ${nomLueur(r.c)}.`; }
   h += plateau({pieces: hyp, log: E.log, croix, bal: 'jeu', rouges: bad, chemin: ch}) + casier(hyp);
   const lib = occupe ? 'Envoi…' : !moi ? `Au tour de ${esc(E.adv)}` : cible == null ? (outil === 's' ? 'Choisis une balise' : 'Choisis une zone') : outil === 's' ? `Envoyer en ${cible + 1}` : 'Envoyer le drone';
-  h += `<div class="act"><button class="b x" data-a="outil" aria-label="Changer d'outil">⇄ ${outil === 's' ? 'Drone' : 'Rayon'}</button><button class="b p" data-a="envoyer" ${moi && !occupe && !E.advParti && cible != null ? '' : 'disabled'}>${lib}</button><button class="b x" data-a="proposer" ${moi && !occupe && !E.advParti && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>Proposer</button></div>`;
+  if (E.dernier && moi) h += `<div class="act"><button class="b x" data-a="renoncer" ${occupe || E.advParti ? 'disabled' : ''}>Je ne sais pas</button><button class="b p" data-a="proposer" ${!occupe && !E.advParti && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>${occupe ? 'Envoi…' : 'Proposer'}</button></div>${nb === ORDRE.length ? '' : '<p class="aide">Place toutes tes sculptures pour proposer.</p>'}`;
+  else h += `<div class="act"><button class="b x" data-a="outil" aria-label="Changer d'outil">⇄ ${outil === 's' ? 'Drone' : 'Rayon'}</button><button class="b p" data-a="envoyer" ${moi && !occupe && !E.advParti && cible != null ? '' : 'disabled'}>${lib}</button><button class="b x" data-a="proposer" ${moi && !occupe && !E.advParti && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>Proposer</button></div>`;
   return h + `<div class="defile">${E.complet === false && E.log.some(l => l.t === 's' && l.r.c.length === 2) ? `<p class="aide">Partie commencée avant la mise à jour : un écho à deux couleurs peut en cacher d'autres, tant que ${esc(E.adv)} n'a pas rouvert le jeu.</p>` : ''}${info ? `<p class="aide">${info}</p>` : ''}${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}<div class="pied"><button class="b" data-a="menu">Accueil</button><button class="b" data-a="regles">Règles</button></div></div>`;
 }
 function fin() {
@@ -390,7 +405,7 @@ function fin() {
   const mer = onglet === 'mer';
   return tete(t, s) + (estSolo ? '' : `<div class="seg"><button data-o="chasse" class="${mer ? '' : 'on'}">Salle de ${esc(E.adv)}</button><button data-o="mer" class="${mer ? 'on' : ''}">Ma salle</button></div>`) +
     plateau({pieces: mer ? E.pieces : E.advPieces, log: mer ? E.advLog : E.log, chemin: (l => l && l.t === 's' ? signal(carte(mer ? E.pieces : E.advPieces), l.c).chemin : null)((mer ? E.advLog : E.log)[choisi])}) +
-    (E.g != null ? '<div class="act" style="padding-top:10px"><button class="b p" data-a="menu">Jouer à deux</button><button class="b" data-a="solo">Essayer sans aide</button></div><p class="aide">Voici la salle de l\'ordinateur. Touche une ligne pour revoir le trajet d\'un rayon.</p><div class="defile">' + lignes(E.log, '') + '</div>' : `<div class="act" style="padding-top:10px"><button class="b p large" data-a="${estSolo ? 'soloNeuf' : 'revanche'}" ${E.rev || E.advParti || occupe ? 'disabled' : ''}>${estSolo ? 'Nouvelle salle' : E.rev ? `En attente de ${esc(E.adv)}` : E.advRev ? `${esc(E.adv)} veut sa revanche : accepter` : 'Revanche'}</button></div><div class="defile">${lignes(mer ? E.advLog : E.log, '')}</div>`);
+    (E.g != null ? '<div class="act" style="padding-top:10px"><button class="b p" data-a="menu">Jouer à deux</button><button class="b" data-a="solo">Essayer sans aide</button></div><p class="aide">Voici la salle de l\'ordinateur. Touche une ligne pour revoir le trajet d\'un rayon.</p><div class="defile">' + lignes(E.log, '') + '</div>' : `<div class="act" style="padding-top:10px"><button class="b p" data-a="${estSolo ? 'soloNeuf' : 'revanche'}" ${E.rev || E.advParti || occupe ? 'disabled' : ''}>${estSolo ? 'Nouvelle salle' : E.rev ? `En attente de ${esc(E.adv)}` : E.advRev ? `${esc(E.adv)} veut rejouer : accepter` : 'Rejouer'}</button>${estSolo ? '' : '<button class="b x" data-a="partirOui">Quitter</button>'}</div><div class="defile">${lignes(mer ? E.advLog : E.log, '')}</div>`);
 }
 function regles() {
   const li = (k, t) => `<li>${vignette(k)}<span><b>${CREA[k].nom}</b> (${CREA[k].teinte}) : ${t}</span></li>`;
@@ -488,8 +503,10 @@ const ACT = {
   outil() { outil = outil === 's' ? 'd' : 's'; cible = null; rendre(); },
   envoyer() { const t = outil, c = cible; if (c == null) return; faire(async () => { const n = await envoi(t, c); cible = null; choisi = null; if (E.g != null) n.fait = true; recevoir(n); const l = E.log.at(-1); if (l && l.t === 's') { echo = l; setTimeout(() => { echo = null; }, 200); } if (l && E.g == null) toast(l.t === 's' ? `Sortie en ${l.r.s + 1}, ${l.r.t} s, ${nomLueur(l.r.c)}` : l.r ? `${l.r} case${l.r > 1 ? 's occupées' : ' occupée'} sur 4` : 'Zone vide'); }); },
   proposer() { feuilleOuvre(`<h2>Proposer cette solution ?</h2><p>${estSolo ? 'Une erreur coûte 3 coups.' : E.dernier ? "C'est ta dernière chance : juste, c'est l'égalité." : 'Si elle est fausse, tu passes ton prochain tour.'}</p><button class="b p large" data-a="oui">Proposer</button><button class="b large" data-a="ferme">Pas encore</button>`); },
-  oui() { feuilleFerme(); const p = structuredClone(hyp); faire(async () => { recevoir(await envoi('p', null, p, reponses(p))); const l = E.log.at(-1); if (E.phase === 'jeu') toast(l.ok ? `Trouvé ! ${E.adv} a une dernière chance.` : `Raté : ${l.r} bien placée${l.r > 1 ? 's' : ''} sur ${ORDRE.length}`); }); },
-  revanche() { faire(async () => recevoir(await rpc('revanche', acces()))); },
+  renoncer() { feuilleOuvre(`<h2>Terminer la partie ?</h2><p>Sans proposition, ${esc(E.adv)} gagne.</p><button class="b p large" data-a="renonceOui">Terminer</button><button class="b large" data-a="ferme">Chercher encore</button>`); },
+  renonceOui() { feuilleFerme(); faire(async () => recevoir(await envoi('p', null, {}, reponses({})))); },
+  oui() { feuilleFerme(); const p = structuredClone(hyp); faire(async () => { recevoir(await envoi('p', null, p, reponses(p))); const l = E.log.at(-1); if (E.phase === 'jeu' && !l.ok) toast(`Raté : ${l.r} bien placée${l.r > 1 ? 's' : ''} sur ${ORDRE.length}`); }); },
+  revanche() { feuilleFerme(); faire(async () => recevoir(await rpc('revanche', acces()))); },
   solo() { estSolo = true; jeton = null; const f = choixFormat(), s = lire(f === 'G' ? 'soloG' : 'solo'); E = null; recevoir(s && s.phase === 'jeu' ? relire(s) : solo.neuf(f)); },
   soloNeuf() { recevoir(solo.neuf(E.format)); }
 };
