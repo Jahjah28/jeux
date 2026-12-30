@@ -42,6 +42,7 @@ input:focus{outline:0;border-color:var(--mer)}
 .code{font-size:52px;font-weight:800;letter-spacing:.16em;text-align:center;padding-left:.16em;color:var(--mer);-webkit-user-select:text;user-select:text}
 .seg{display:flex;background:var(--clair);border-radius:13px;padding:3px;margin:0 12px 4px}
 .seg button{flex:1;min-height:40px;border-radius:10px;font-weight:600;font-size:15px;color:var(--doux)}
+.seg small{display:block;font-weight:500;font-size:12px;line-height:1.1;opacity:.8}
 .seg button.on{background:#383532;color:var(--encre)}
 svg.mer{display:block;width:calc(100% - 8px);max-width:min(500px,56dvh);margin:0 auto;overflow:visible;touch-action:none;position:relative;z-index:2;flex:none}
 .casier{display:flex;justify-content:center;gap:6px;padding:4px 10px;flex:none}
@@ -90,62 +91,102 @@ const RELAIS = LOCAL ? '' : 'https://aesljunaybhzeslpjape.supabase.co', CLE = 's
 
 /* ===== Moteur : sculptures, rayons, drones =====
    '#' bloc (renvoie le rayon d'où il vient), '/' et '\\' lames (dévient d'un quart de tour, des deux côtés),
-   'o' anneau (laisse passer, mais ralentit de 3 secondes). */
-const N = 8, ORDRE = 'BRPCM';
+   'o' anneau (laisse passer, mais ralentit de 3 secondes), 'v' voile (laisse passer, efface les couleurs d'avant),
+   'f' bout de fibre (le rayon ressort par l'autre bout, dans le même sens). */
+const FORMATS = {P: {x: 8, y: 8, o: 'BRPCM', nom: 'Salle'}, G: {x: 9, y: 10, o: 'BRPCMVF', nom: 'Grande salle'}};
+let LX = 8, LY = 8, ORDRE = 'BRPCM';                // taille et sculptures de la salle en cours
+function format(f) { const o = FORMATS[f] || FORMATS.P; LX = o.x; LY = o.y; ORDRE = o.o; }
+const nbBal = () => 2 * (LX + LY), nbZones = () => (LX - 1) * (LY - 1);
 const CREA = {
   B: {nom: 'Équerre', teinte: 'ambre', coul: '#f0b04f', c: [[0,0,'#'],[0,1,'#'],[1,1,'\\']]},
   R: {nom: 'Passerelle', teinte: 'glacier', coul: '#7cc4ee', c: [[0,0,'#'],[1,0,'/'],[2,0,'#']]},
   P: {nom: 'Paravent', teinte: 'corail', coul: '#ef7f6d', c: [[0,0,'/'],[1,0,'\\'],[2,0,'/']]},
   C: {nom: 'Crochet', teinte: 'tilleul', coul: '#8fd19a', c: [[0,0,'\\'],[0,1,'#']]},
-  M: {nom: 'Anneau', teinte: 'glycine', coul: '#c9a2ea', c: [[0,0,'o']]}
+  M: {nom: 'Anneau', teinte: 'glycine', coul: '#c9a2ea', c: [[0,0,'o']]},
+  V: {nom: 'Voile', teinte: 'nacre', coul: '#f4efe6', c: [[0,0,'v'],[1,0,'v']]},
+  F: {nom: 'Fibre', teinte: 'glacier', coul: '#7cc4ee', c: [[0,0,'f'],[3,0,'f']]}
 };
-const TOURS = {B: 4, R: 2, P: 2, C: 4, M: 1};   // orientations vraiment différentes
+const ton = k => k === 'F' ? 'R' : k;             // la fibre et la passerelle ont la même couleur
+const MEMES = {B: 'B', R: 'RF', P: 'P', C: 'C', M: 'M', V: 'V'};
+const TOURS = {B: 4, R: 2, P: 2, C: 4, M: 1, V: 2, F: 2};   // orientations vraiment différentes
 const taille = (k, r) => { const c = CREA[k].c, w = Math.max(...c.map(a => a[0])) + 1, h = Math.max(...c.map(a => a[1])) + 1; return r % 2 ? [h, w] : [w, h]; };
 function cellules(k, p) {
   let c = CREA[k].c, [w, h] = taille(k, 0);
   for (let i = 0; i < p.r; i++) { c = c.map(([x, y, t]) => [h - 1 - y, x, t === '/' ? '\\' : t === '\\' ? '/' : t]); [w, h] = [h, w]; }
   return c.map(([x, y, t]) => [x + p.x, y + p.y, t]);
 }
-function carte(pieces) { const m = {}; for (const k in pieces) for (const [x, y, t] of cellules(k, pieces[k])) m[y * N + x] = {k, t}; return m; }
+function poserSur(m, k, p) { const c = cellules(k, p); c.forEach(([x, y, t], i) => { m[y * LX + x] = {k, t, j: t === 'f' ? c[1 - i] : null}; }); return m; }
+function carte(pieces) { const m = {}; for (const k in pieces) poserSur(m, k, pieces[k]); return m; }
 function fautives(pieces) {            // sculptures qui dépassent, se chevauchent ou se collent
   const bad = new Set(), m = {};
   for (const k in pieces) for (const [x, y] of cellules(k, pieces[k])) {
-    if (x < 0 || y < 0 || x >= N || y >= N) bad.add(k);
+    if (x < 0 || y < 0 || x >= LX || y >= LY) bad.add(k);
     for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) { const o = m[(y + dy) * 50 + x + dx]; if (o && o !== k) { bad.add(k); bad.add(o); } }
     m[y * 50 + x] = k;
   }
   return bad;
 }
-// Balises 1 à 32, dans le sens des aiguilles d'une montre depuis le coin en haut à gauche.
-const depart = i => i < 8 ? [i, -1, 0, 1] : i < 16 ? [8, i - 8, -1, 0] : i < 24 ? [23 - i, 8, 0, -1] : [-1, 31 - i, 1, 0];
-const sortie = (x, y, dx, dy) => dy < 0 ? x : dx > 0 ? 8 + y : dy > 0 ? 23 - x : 31 - y;
-// La lueur de l'écho : anneau = première sculpture rencontrée, cœur = dernière sculpture découverte.
-const lueur = vus => { const v = [...vus]; return v.length > 1 ? v[0] + v.at(-1) : v.join(''); };
+// Balises numérotées dans le sens des aiguilles d'une montre depuis le coin en haut à gauche.
+const depart = i => i < LX ? [i, -1, 0, 1] : i < LX + LY ? [LX, i - LX, -1, 0] : i < 2 * LX + LY ? [2 * LX + LY - 1 - i, LY, 0, -1] : [-1, nbBal() - 1 - i, 1, 0];
+const sortie = (x, y, dx, dy) => dy < 0 ? x : dx > 0 ? LX + y : dy > 0 ? 2 * LX + LY - 1 - x : nbBal() - 1 - y;
+// La lueur de l'écho : anneau = première couleur rencontrée, cœur = dernière couleur découverte. Le voile efface ce qui précède.
+function lueur(ev) { let h = []; for (const k of ev) { const c = ton(k); if (c === 'V') h = ['V']; else if (!h.includes(c)) h.push(c); } return h.length > 1 ? h[0] + h.at(-1) : h.join(''); }
 function signal(m, i) {
-  let [x, y, dx, dy] = depart(i), t = 0; const vus = new Set(), chemin = [[x, y]];
-  for (let g = 0; g < 500; g++) {
+  let [x, y, dx, dy] = depart(i), t = 0; const ev = [], chemin = [[x, y]];
+  for (;;) {                                        // le trajet est réversible : il ne peut pas tourner en rond
     const a = x + dx, b = y + dy;
-    if (a < 0 || b < 0 || a >= N || b >= N) { chemin.push([a, b]); return {s: sortie(x, y, dx, dy), t, c: lueur(vus), vus, chemin}; }
-    const o = m[b * N + a];
-    if (o && o.t === '#') { vus.add(o.k); return {s: i, t: 2 * t, c: lueur(vus), vus, chemin: [...chemin, [x + dx / 2, y + dy / 2], ...chemin.reverse()]}; }
+    if (a < 0 || b < 0 || a >= LX || b >= LY) { chemin.push([a, b]); return {s: sortie(x, y, dx, dy), t, c: lueur(ev), vus: new Set(ev), chemin}; }
+    const o = m[b * LX + a]; if (o) ev.push(o.k);
+    if (o && o.t === '#') return {s: i, t: 2 * t, c: lueur([...ev, ...[...ev].reverse()]), vus: new Set(ev), chemin: [...chemin, [x + dx / 2, y + dy / 2], ...chemin.reverse()]};
     x = a; y = b; t++; chemin.push([x, y]);
-    if (o) { vus.add(o.k); if (o.t === 'o') t += 3; else if (o.t === '/') [dx, dy] = [-dy, -dx]; else [dx, dy] = [dy, dx]; }
+    if (!o) continue;
+    if (o.t === 'o') t += 3; else if (o.t === '/') [dx, dy] = [-dy, -dx]; else if (o.t === '\\') [dx, dy] = [dy, dx];
+    else if (o.t === 'f') { [x, y] = o.j; t++; chemin.push([x, y]); }
   }
 }
 // Règle de la lumière : chaque sculpture doit être touchée par au moins un rayon venu du bord, rebonds compris.
 function dansLombre(pieces) {
   const m = carte(pieces), ombre = new Set(Object.keys(pieces));
-  for (let i = 0; i < 32 && ombre.size; i++) for (const k of signal(m, i).vus) ombre.delete(k);
+  for (let i = 0; i < nbBal() && ombre.size; i++) for (const k of signal(m, i).vus) ombre.delete(k);
   return ombre;
 }
-const drone = (m, i) => { const x = i % 7, y = i / 7 | 0; return [0, 1, N, N + 1].filter(d => m[y * N + x + d]).length; };
+const drone = (m, i) => { const c = (i / (LX - 1) | 0) * LX + i % (LX - 1); return [0, 1, LX, LX + 1].filter(d => m[c + d]).length; };
 function reponses(pieces) {
   const m = carte(pieces);
-  return {s: Array.from({length: 32}, (_, i) => { const {s, t, c} = signal(m, i); return {s, t, c}; }), d: Array.from({length: 49}, (_, i) => drone(m, i))};
+  return {s: Array.from({length: nbBal()}, (_, i) => { const {s, t, c} = signal(m, i); return {s, t, c}; }), d: Array.from({length: nbZones()}, (_, i) => drone(m, i))};
+}
+// Contrôle d'une salle : existe-t-il une autre disposition donnant exactement les mêmes réponses à toutes les questions ?
+// Renvoie null si la solution est unique, sinon l'autre disposition. Limité en temps pour ne jamais bloquer le téléphone.
+function autreSolution(pieces, ms = 4000, toutes = null) {
+  const m0 = carte(pieces), sig = Array.from({length: nbBal()}, (_, i) => signal(m0, i)), dr = Array.from({length: nbZones()}, (_, i) => drone(m0, i)), fin = Date.now() + ms;
+  const pareil = (a, b) => a.s === b.s && a.t === b.t && a.c === b.c, cand = {};
+  const zonesDe = (x, y) => { const z = []; for (const a of [x - 1, x]) for (const b of [y - 1, y]) if (a >= 0 && b >= 0 && a < LX - 1 && b < LY - 1) z.push(b * (LX - 1) + a); return z; };
+  for (const k of ORDRE) { cand[k] = [];
+    for (let r = 0; r < TOURS[k]; r++) { const [w, h] = taille(k, r); for (let y = 0; y <= LY - h; y++) for (let x = 0; x <= LX - w; x++) {
+      const p = {x, y, r}, c = cellules(k, p), z = c.flatMap(([a, b]) => zonesDe(a, b)); if (z.some(i => !dr[i])) continue;
+      const m = poserSur({}, k, p);
+      if (sig.every((q, i) => { const a = q.c[0]; if (a === 'V') return true; if (!a) return !signal(m, i).vus.size; if (MEMES[a] !== k) return true; const n = signal(m, i); return q.c.length === 1 ? pareil(n, q) : n.c[0] === a; })) cand[k].push({p, c, z});
+    } } }
+  const ordre = [...ORDRE].sort((a, b) => cand[a].length - cand[b].length), compte = dr.map(() => 0), pose = {}, m = {}; let autre = null, stop = false;
+  const partiel = () => sig.every((q, i) => { const a = q.c[0]; if (a === 'V') return true; if (!a) return !signal(m, i).vus.size; if (![...MEMES[a]].every(k => pose[k] || !ORDRE.includes(k))) return true; const n = signal(m, i); return q.c.length === 1 ? pareil(n, q) : ton([...n.vus][0]) === a; });
+  (function essaie(d) {
+    if (stop) return; if (Date.now() > fin) { stop = true; return; }
+    if (d === ordre.length) { if (toutes && compte.every((n, i) => n === dr[i]) && sig.every((q, i) => pareil(signal(m, i), q))) toutes.push(1);
+      if (compte.every((n, i) => n === dr[i]) && sig.every((q, i) => pareil(signal(m, i), q)) && ordre.some(k => ['x', 'y', 'r'].some(z => pose[k][z] !== pieces[k][z])) && !dansLombre(pose).size) { autre = structuredClone(pose); stop = true; } return; }
+    const k = ordre[d];
+    for (const {p, c, z} of cand[k]) {
+      if (c.some(([x, y]) => [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a, b]) => x + a >= 0 && x + a < LX && m[(y + b) * LX + x + a]))) continue;
+      for (const i of z) compte[i]++; pose[k] = p; poserSur(m, k, p);
+      if (z.every(i => compte[i] <= dr[i]) && partiel()) essaie(d + 1);
+      for (const i of z) compte[i]--; delete pose[k]; for (const [x, y] of c) delete m[y * LX + x];
+      if (stop) return;
+    }
+  })(0);
+  return autre;
 }
 function hasard() {
-  for (;;) { const p = {}; for (const k of ORDRE) { const r = Math.random() * TOURS[k] | 0, [w, h] = taille(k, r); p[k] = {x: Math.random() * (N + 1 - w) | 0, y: Math.random() * (N + 1 - h) | 0, r}; if (fautives(p).size) break; }
-    if (Object.keys(p).length === 5 && !fautives(p).size && !dansLombre(p).size) return p; }
+  for (;;) { const p = {}; for (const k of ORDRE) { const r = Math.random() * TOURS[k] | 0, [w, h] = taille(k, r); p[k] = {x: Math.random() * (LX + 1 - w) | 0, y: Math.random() * (LY + 1 - h) | 0, r}; if (fautives(p).size) break; }
+    if (Object.keys(p).length === ORDRE.length && !fautives(p).size && !dansLombre(p).size && !autreSolution(p)) return p; }
 }
 
 /* ===== Dessins ===== */
@@ -159,18 +200,20 @@ function verre(k) {
   for (const [x, y, t] of cel) {
     const u = x * 100 + 50, v = y * 100 + 50;
     if (t === 'o') h += `<circle cx="${u}" cy="${v}" r="32" fill="none" stroke="${c}" stroke-width="18" opacity=".45"/><circle cx="${u}" cy="${v}" r="42" fill="none" stroke="${c}" stroke-width="4"/><circle cx="${u}" cy="${v}" r="22" fill="none" stroke="${c}" stroke-width="3"/><path d="M${u - 33} ${v - 6}a33 33 0 0 1 24 -26" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>`;
+    else if (t === 'v') h += `<rect x="${u - 46}" y="${v - 46}" width="92" height="92" rx="6" fill="${c}" fill-opacity=".13" stroke="${c}" stroke-opacity=".75" stroke-width="3"/><path d="M${u - 34} ${v + 10}L${u + 10} ${v - 34}M${u - 34} ${v + 34}L${u + 34} ${v - 34}M${u - 10} ${v + 34}L${u + 34} ${v - 10}" stroke="${c}" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>`;
+    else if (t === 'f') h += (x ? '' : `<path d="M50 50H350" stroke="${c}" stroke-width="16" stroke-opacity=".28" stroke-linecap="round"/><path d="M50 50H350" stroke="${c}" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round"/>`) + `<circle cx="${u}" cy="${v}" r="38" fill="#1b1b1b" stroke="${c}" stroke-width="5"/><circle cx="${u}" cy="${v}" r="22" fill="${c}" fill-opacity=".5" stroke="${c}" stroke-width="4"/><circle cx="${u}" cy="${v}" r="8" fill="#fff"/>`;
     else if (t !== '#') h += `<g transform="translate(${u} ${v}) rotate(${t === '/' ? -45 : 45})"><rect x="-68" y="-12" width="136" height="24" rx="12" fill="${c}" fill-opacity=".45" stroke="${c}" stroke-width="4"/><path d="M-54 -4H40" stroke="#fff" stroke-opacity=".85" stroke-width="4" stroke-linecap="round"/></g>`;
   }
   return h;
 }
-const DESSIN = Object.fromEntries([...ORDRE].map(k => [k, verre(k)]));
+const DESSIN = Object.fromEntries(Object.keys(CREA).map(k => [k, verre(k)]));
 // Le rayon prend la couleur de la dernière sculpture touchée.
 function rayon(chemin, m) {
   let col = '#ffffff', a = chemin[0], h = '';
   for (const n of chemin.slice(1)) {
     const d = `M${a[0] * 100 + 50} ${a[1] * 100 + 50}L${n[0] * 100 + 50} ${n[1] * 100 + 50}`;
     h += `<path d="${d}" stroke="${col}" stroke-width="22" opacity=".3" stroke-linecap="round"/><path class="onde" d="${d}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
-    const plein = Number.isInteger(n[0]) && Number.isInteger(n[1]), x = plein ? n[0] : 2 * n[0] - a[0], y = plein ? n[1] : 2 * n[1] - a[1], o = x >= 0 && x < N && m[y * N + x];
+    const plein = Number.isInteger(n[0]) && Number.isInteger(n[1]), x = plein ? n[0] : 2 * n[0] - a[0], y = plein ? n[1] : 2 * n[1] - a[1], o = x >= 0 && x < LX && m[y * LX + x];
     if (o) col = CREA[o.k].coul; a = n;
   }
   return h;
@@ -199,7 +242,7 @@ async function rpc(f, a) {
   return j;
 }
 const solo = {
-  neuf: () => ({code: 'SOLO', moi: 0, phase: 'jeu', manche: Date.now(), tour: 0, premier: 0, dernier: false, gagnant: null, nom: 'Toi', adv: "La galerie", pieces: null, advPieces: null, secret: hasard(), log: [], advLog: [], coups: 0}),
+  neuf: f => (format(f), {code: 'SOLO', format: f, moi: 0, phase: 'jeu', manche: Date.now(), tour: 0, premier: 0, dernier: false, gagnant: null, nom: 'Toi', adv: "La galerie", pieces: null, advPieces: null, secret: hasard(), log: [], advLog: [], coups: 0}),
   jouer(e, type, cible, pieces, rep) {
     const vrai = reponses(e.secret); e = structuredClone(e); e.coups++;
     if (type !== 'p') e.log.push({t: type, c: cible, r: vrai[type][cible]});
@@ -213,12 +256,14 @@ const solo = {
 let E = null, jeton = null, estSolo = false, occupe = false, horsLigne = false;
 let onglet = 'chasse', outil = 's', cible = null, choisi = null, drag = null, echo = null;
 let mien = {}, hyp = {}, croix = {}, saisieCode = '';
+const choixFormat = () => lire('format') === 'G' ? 'G' : 'P';
+let doublon = null;                               // sculptures à bouger quand la salle a deux solutions
 const cleNotes = () => `notes.${E.code}.${E.manche}`;
 const noter = () => ecrire(cleNotes(), {mien, hyp, croix});
-function chargerNotes() { const n = lire(cleNotes(), {}); mien = n.mien || {}; hyp = n.hyp || {}; croix = n.croix || {}; cible = choisi = echo = null; onglet = 'chasse'; outil = 's'; }
+function chargerNotes() { const n = lire(cleNotes(), {}); mien = n.mien || {}; hyp = n.hyp || {}; croix = n.croix || {}; cible = choisi = echo = doublon = null; onglet = 'chasse'; outil = 's'; }
 function recevoir(n) {
   const a = E; if (a && JSON.stringify(a) === JSON.stringify(n)) return;
-  E = n; if (estSolo) ecrire(E.g != null ? 'guide' : 'solo', E.g != null && E.phase === 'fin' ? null : E);
+  E = n; format(E.format); if (estSolo) ecrire(E.g != null ? 'guide' : E.format === 'G' ? 'soloG' : 'solo', E.g != null && E.phase === 'fin' ? null : E);
   if (!a || a.code !== n.code || a.manche !== n.manche) chargerNotes();
   else if (!estSolo) {
     if (a.phase === 'attente' && n.phase === 'pose') toast(`${n.adv} a rejoint la partie !`);
@@ -238,20 +283,20 @@ setInterval(sonder, 2500); document.addEventListener('visibilitychange', () => d
 function entrer(r) { jeton = r.jeton; estSolo = false; ecrire('partie', {code: r.etat.code, jeton}); E = null; recevoir(r.etat); }
 
 /* ===== Plateau ===== */
-function posBalise(i) { const [x, y] = depart(i); return [x < 0 ? -36 : x > 7 ? 836 : x * 100 + 50, y < 0 ? -36 : y > 7 ? 836 : y * 100 + 50]; }
+function posBalise(i) { const [x, y] = depart(i); return [x < 0 ? -36 : x >= LX ? LX * 100 + 36 : x * 100 + 50, y < 0 ? -36 : y >= LY ? LY * 100 + 36 : y * 100 + 50]; }
 function plateau({pieces = {}, bal = true, log = [], croix = {}, chemin, rouges = new Set(), zones = true, traces = [], vise = null}) {
   const connus = new Map(), sel = choisi != null ? log[choisi] : null;
   log.forEach(l => { if (l.t === 's') { connus.set(l.r.s, l.r.c); connus.set(l.c, l.r.c); } });
-  let h = `<svg class="mer" id="mer" viewBox="-72 -72 944 944"><rect x="-3" y="-3" width="806" height="806" rx="10" fill="#1b1b1b" stroke="#5f5a53" stroke-width="5"/>`;
-  for (let i = 1; i < 8; i++) h += `<path d="M${i * 100} 0V800M0 ${i * 100}H800" stroke="#2f2d2b" stroke-width="3"/>`;
-  if (zones) log.forEach((l, i) => { if (l.t === 'd') { const x = l.c % 7 * 100, y = (l.c / 7 | 0) * 100; h += `<rect x="${x + 10}" y="${y + 10}" width="180" height="180" rx="22" fill="${i === choisi ? '#ffffff22' : 'none'}" stroke="#f4f1ec" stroke-opacity="${i === choisi ? 1 : .45}" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/><circle cx="${x + 100}" cy="${y + 100}" r="21" fill="#f4f1ec"/><text x="${x + 100}" y="${y + 111}" font-size="32" font-weight="800" text-anchor="middle" fill="#161616">${l.r}</text>`; } });
-  for (const c in croix) { const x = c % N * 100 + 50, y = (c / N | 0) * 100 + 50; h += `<path d="M${x - 17} ${y - 17}l34 34m0 -34l-34 34" stroke="#8d877e" stroke-width="8" stroke-linecap="round"/>`; }
+  let h = `<svg class="mer" id="mer" viewBox="-72 -72 ${LX * 100 + 144} ${LY * 100 + 144}" style="max-width:min(500px,${LX === 8 ? 56 : 54}dvh)"><rect x="-3" y="-3" width="${LX * 100 + 6}" height="${LY * 100 + 6}" rx="10" fill="#1b1b1b" stroke="#5f5a53" stroke-width="5"/>`;
+  for (let i = 1; i < LY; i++) h += `<path d="${i < LX ? `M${i * 100} 0V${LY * 100}` : ''}M0 ${i * 100}H${LX * 100}" stroke="#2f2d2b" stroke-width="3"/>`;
+  if (zones) log.forEach((l, i) => { if (l.t === 'd') { const x = l.c % (LX - 1) * 100, y = (l.c / (LX - 1) | 0) * 100; h += `<rect x="${x + 10}" y="${y + 10}" width="180" height="180" rx="22" fill="${i === choisi ? '#ffffff22' : 'none'}" stroke="#f4f1ec" stroke-opacity="${i === choisi ? 1 : .45}" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/><circle cx="${x + 100}" cy="${y + 100}" r="21" fill="#f4f1ec"/><text x="${x + 100}" y="${y + 111}" font-size="32" font-weight="800" text-anchor="middle" fill="#161616">${l.r}</text>`; } });
+  for (const c in croix) { const x = c % LX * 100 + 50, y = (c / LX | 0) * 100 + 50; h += `<path d="M${x - 17} ${y - 17}l34 34m0 -34l-34 34" stroke="#8d877e" stroke-width="8" stroke-linecap="round"/>`; }
   for (const k in pieces) { const p = pieces[k]; h += `<g data-k="${k}" transform="translate(${p.x * 100} ${p.y * 100})">${rouges.has(k) ? cellules(k, {x: 0, y: 0, r: p.r}).map(([x, y]) => `<rect x="${x * 100 + 3}" y="${y * 100 + 3}" width="94" height="94" rx="14" fill="#a3263a"/>`).join('') : ''}${dessin(k, p.r)}</g>`; }
   if (chemin) h += rayon(chemin, carte(pieces));
   for (const [ch, ma] of traces) h += rayon(ch, ma);
-  if (vise && vise[0] === 'd') h += `<rect class="vise" x="${vise[1] % 7 * 100 + 5}" y="${(vise[1] / 7 | 0) * 100 + 5}" width="190" height="190" rx="24" fill="#ffffff22" stroke="#f4f1ec" stroke-width="8" stroke-dasharray="20 14"/>`;
-  if (cible != null && outil === 'd' && bal === 'jeu') h += `<rect class="selb" x="${cible % 7 * 100 + 5}" y="${(cible / 7 | 0) * 100 + 5}" width="190" height="190" rx="24" fill="#ffffff26" stroke="#f4f1ec" stroke-width="8"/>`;
-  if (bal) for (let i = 0; i < 32; i++) {
+  if (vise && vise[0] === 'd') h += `<rect class="vise" x="${vise[1] % (LX - 1) * 100 + 5}" y="${(vise[1] / (LX - 1) | 0) * 100 + 5}" width="190" height="190" rx="24" fill="#ffffff22" stroke="#f4f1ec" stroke-width="8" stroke-dasharray="20 14"/>`;
+  if (cible != null && outil === 'd' && bal === 'jeu') h += `<rect class="selb" x="${cible % (LX - 1) * 100 + 5}" y="${(cible / (LX - 1) | 0) * 100 + 5}" width="190" height="190" rx="24" fill="#ffffff26" stroke="#f4f1ec" stroke-width="8"/>`;
+  if (bal) for (let i = 0; i < nbBal(); i++) {
     const [x, y] = posBalise(i), on = bal === 'jeu' && outil === 's' && cible === i, e = sel && sel.t === 's' && (sel.c === i || sel.r.s === i), lu = connus.get(i), [an, co] = couleurs(lu);
     if (echo && (echo.c === i || echo.r.s === i)) h += `<circle class="puls" cx="${x}" cy="${y}" r="20" fill="none" stroke="${couleurs(echo.r.c)[0]}" stroke-width="9" style="animation-delay:${echo.c === i ? 0 : .5}s"/>`;
     if (vise && vise[0] === 's' && vise[1] === i) h += `<circle class="vise" cx="${x}" cy="${y}" r="44" fill="#f4f1ec55" stroke="#f4f1ec" stroke-width="7"/>`;
@@ -269,22 +314,23 @@ function rendre() {
   const n = $('.defile'); if (n) { n.dataset.e = E?.phase; n.scrollTop = sc; }
 }
 function accueil() {
-  const p = lire('partie'), s = lire('solo');
+  const p = lire('partie'), s = lire(choixFormat() === 'G' ? 'soloG' : 'solo');
   return `<div class="defile"><div class="accueil"><svg class="scene" viewBox="0 0 900 400"><rect width="900" height="400" fill="#1a1a19"/><path d="M190 0H290L420 400H60ZM610 0H710L860 400H470Z" fill="#fff" opacity=".045"/><g transform="translate(0 -30)"><g fill="none" stroke-width="22" opacity=".32"><path d="M0 150H250" stroke="#fff"/><path d="M250 150V270H450" stroke="#8fd19a"/><path d="M450 270H650" stroke="#c9a2ea"/><path d="M650 270V0" stroke="#f0b04f"/></g><path d="M0 150H250V270H650V0" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><g transform="translate(200 0)">${dessin('C', 2)}</g><g transform="translate(200 220)">${DESSIN.C}</g><g transform="translate(400 220)">${DESSIN.M}</g><g transform="translate(500 220)">${dessin('B', 3)}</g><g transform="translate(330 70) scale(.8)">${DESSIN.P}</g></g></svg>
   <h1>Clairverre</h1><p class="s">Suis la lumière, retrouve les sculptures.</p>
   ${p ? `<button class="b p large" data-a="reprendre">Reprendre la partie ${esc(p.code)}</button>` : ''}
   <div><label for="nom">Ton prénom</label><input id="nom" maxlength="14" autocomplete="off" value="${esc(lire('nom', ''))}"></div>
+  <div class="seg" style="margin:0">${['P', 'G'].map(f => `<button data-f="${f}" class="${choixFormat() === f ? 'on' : ''}">${FORMATS[f].nom}<small>${FORMATS[f].o.length} sculptures</small></button>`).join('')}</div>
   <button class="b ${p ? '' : 'p'} large" data-a="creer" ${occupe ? 'disabled' : ''}>Créer une partie à deux</button>
   <div><label for="code">Code reçu</label><div class="rang"><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCDE" value="${esc(saisieCode)}"><button class="b" data-a="rejoindre" style="flex:0 0 auto;min-height:50px" ${occupe ? 'disabled' : ''}>Rejoindre</button></div></div>
   <button class="b large" data-a="guide">${lire('guide') ? 'Reprendre la partie guidée' : 'Apprendre avec une partie guidée'}</button>
   <div class="rang"><button class="b" data-a="solo">${s && s.phase === 'jeu' ? 'Reprendre en solo' : "S'entraîner seul"}</button><button class="b" data-a="regles">Règles</button></div></div></div>`;
 }
-const attente = () => tete('En attente', 'Partie à deux') + `<div class="defile"><div class="accueil" style="padding-top:36px"><p class="s">Donne ce code à l'autre joueur :</p><div class="code">${E.code}</div><button class="b p large" data-a="partager">Envoyer l'invitation</button><p class="s">La partie démarre dès que l'autre a rejoint. Tu peux fermer l'écran, elle est gardée 14 jours.</p></div></div>`;
+const attente = () => tete('En attente', LX === 8 ? 'Partie à deux' : 'Grande salle, 7 sculptures') + `<div class="defile"><div class="accueil" style="padding-top:36px"><p class="s">Donne ce code à l'autre joueur :</p><div class="code">${E.code}</div><button class="b p large" data-a="partager">Envoyer l'invitation</button><p class="s">La partie démarre dès que l'autre a rejoint. Tu peux fermer l'écran, elle est gardée 14 jours.</p></div></div>`;
 function pose() {
   if (E.pret) return tete('Sculptures cachées', `${esc(E.adv)} se prépare`) + plateau({pieces: E.pieces}) + `<p class="aide" style="padding-top:18px">Dès que ${esc(E.adv)} aura caché ses sculptures, la partie commence. ${E.premier === E.moi ? 'Tu joueras en premier.' : `${esc(E.adv)} jouera en premier.`}</p>`;
-  const bad = fautives(mien), tout = Object.keys(mien).length === 5 && !bad.size, ombre = tout ? dansLombre(mien) : new Set(), ok = tout && !ombre.size;
-  return tete('Cache tes sculptures', `Contre ${esc(E.adv)}${E.advPret ? ', déjà en place' : ''}`) + plateau({pieces: mien, rouges: ombre.size ? ombre : bad}) + casier(mien) +
-    `<div class="act"><button class="b" data-a="hasard">Au hasard</button><button class="b p" data-a="pret" ${ok && !occupe ? '' : 'disabled'}>C'est prêt</button></div><p class="aide">${E.g != null && !bad.size && !ombre.size ? 'Commence par cacher tes cinq sculptures. Glisse-les sur le plateau et touche-les pour les tourner, ou choisis « Au hasard ». Puis touche « C\'est prêt ».' : ombre.size ? `Aucun rayon n'atteint ${[...ombre].map(k => (k === 'B' ? "l'équerre" : k === 'M' ? "l'anneau" : k === 'R' ? 'la passerelle' : 'le ' + CREA[k].nom.toLowerCase())).join(' ni ')}. Déplace une sculpture pour laisser passer la lumière.` : bad.size ? 'Les sculptures en rouge se touchent. Seuls les coins peuvent se toucher.' : 'Glisse une sculpture pour la déplacer, touche-la pour la tourner.'}</p>`;
+  const bad = fautives(mien), tout = Object.keys(mien).length === ORDRE.length && !bad.size, ombre = tout ? dansLombre(mien) : new Set(), ok = tout && !ombre.size;
+  return tete('Cache tes sculptures', `Contre ${esc(E.adv)}${E.advPret ? ', déjà en place' : ''}`) + plateau({pieces: mien, rouges: doublon || (ombre.size ? ombre : bad)}) + casier(mien) +
+    `<div class="act"><button class="b" data-a="hasard">Au hasard</button><button class="b p" data-a="pret" ${ok && !occupe ? '' : 'disabled'}>C'est prêt</button></div><p class="aide">${doublon ? 'Cette salle a deux solutions possibles, donc elle serait impossible à trouver à coup sûr. Bouge une sculpture en rouge.' : E.g != null && !bad.size && !ombre.size ? 'Commence par cacher tes cinq sculptures. Glisse-les sur le plateau et touche-les pour les tourner, ou choisis « Au hasard ». Puis touche « C\'est prêt ».' : ombre.size ? `Aucun rayon n'atteint ${[...ombre].map(nomArt).join(' ni ')}. Déplace une sculpture pour laisser passer la lumière.` : bad.size ? 'Les sculptures en rouge se touchent. Seuls les coins peuvent se toucher.' : 'Glisse une sculpture pour la déplacer, touche-la pour la tourner.'}</p>`;
 }
 const couleurs = c => c ? [CREA[c[0]].coul, CREA[c.at(-1)].coul] : ['#6b655d', '#121212'];
 const nomLueur = c => !c ? 'écho incolore' : c.length === 1 ? 'écho ' + CREA[c].teinte : `anneau ${CREA[c[0]].teinte}, cœur ${CREA[c[1]].teinte}`;
@@ -293,7 +339,7 @@ function lignes(log, qui) {
   return log.map((l, i) => [l, i]).reverse().map(([l, i]) => `<button class="ligne ${choisi === i ? 'on' : ''}" data-l="${i}"><span class="n">${i + 1}</span>` + (l.t === 's'
     ? `<span class="q">${l.c + 1} → ${l.r.s + 1}<small>${l.r.t} s${l.r.s === l.c ? ', revenu au départ' : ''}, ${nomLueur(l.r.c)}</small></span>${bulle(l.r.c)}`
     : l.t === 'd' ? `<span class="q">Drone<small>${l.r === 0 ? 'zone vide' : l.r + ' case' + (l.r > 1 ? 's occupées' : ' occupée') + ' sur 4'}</small></span>`
-    : `<span class="q">${l.ok ? 'Solution trouvée' : 'Proposition fausse'}<small>${l.r} sculpture${l.r > 1 ? 's' : ''} bien placée${l.r > 1 ? 's' : ''} sur 5</small></span>`) + '</button>').join('') || `<p class="aide" style="padding-top:14px">${qui}</p>`;
+    : `<span class="q">${l.ok ? 'Solution trouvée' : 'Proposition fausse'}<small>${l.r} sculpture${l.r > 1 ? 's' : ''} bien placée${l.r > 1 ? 's' : ''} sur ${ORDRE.length}</small></span>`) + '</button>').join('') || `<p class="aide" style="padding-top:14px">${qui}</p>`;
 }
 function jeu() {
   const moi = E.tour === E.moi, statut = estSolo ? `${E.coups} coup${E.coups > 1 ? 's' : ''}` : moi ? (E.dernier ? 'Dernière chance : propose ta solution' : 'À toi de jouer') : `Au tour de ${esc(E.adv)}`;
@@ -303,13 +349,13 @@ function jeu() {
     const l = E.advLog[choisi ?? E.advLog.length - 1];
     return h + plateau({pieces: E.pieces, log: E.advLog, zones: true, chemin: l && l.t === 's' ? signal(carte(E.pieces), l.c).chemin : null}) + `<p class="aide">Ce que ${esc(E.adv)} a appris sur ta salle</p><div class="defile">${lignes(E.advLog, `${esc(E.adv)} n'a encore rien demandé.`)}</div>`;
   }
-  const nb = Object.keys(hyp).length, colles = fautives(hyp), bad = nb === 5 && !colles.size ? dansLombre(hyp) : colles, l = choisi != null ? E.log[choisi] : null;
+  const nb = Object.keys(hyp).length, colles = fautives(hyp), bad = nb === ORDRE.length && !colles.size ? dansLombre(hyp) : colles, l = choisi != null ? E.log[choisi] : null;
   let ch = null, info = '';
   if (l && l.t === 's' && nb) { const r = signal(carte(hyp), l.c), ok = r.s === l.r.s && r.t === l.r.t && r.c === l.r.c; ch = r.chemin; info = ok ? 'Tes sculptures posées donnent bien cet écho.' : `Avec tes sculptures posées : sortie en ${r.s + 1}, ${r.t} s, ${nomLueur(r.c)}.`; }
   h += plateau({pieces: hyp, log: E.log, croix, bal: 'jeu', rouges: bad, chemin: ch}) + casier(hyp);
   const lib = occupe ? 'Envoi…' : !moi ? `Au tour de ${esc(E.adv)}` : cible == null ? (outil === 's' ? 'Choisis une balise' : 'Choisis une zone') : outil === 's' ? `Envoyer en ${cible + 1}` : 'Envoyer le drone';
-  h += `<div class="act"><button class="b x" data-a="outil" aria-label="Changer d'outil">⇄ ${outil === 's' ? 'Drone' : 'Rayon'}</button><button class="b p" data-a="envoyer" ${moi && !occupe && cible != null ? '' : 'disabled'}>${lib}</button><button class="b x" data-a="proposer" ${moi && !occupe && nb === 5 && !bad.size ? '' : 'disabled'}>Proposer</button></div>`;
-  return h + (info ? `<p class="aide">${info}</p>` : '') + `<div class="defile">${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}</div>`;
+  h += `<div class="act"><button class="b x" data-a="outil" aria-label="Changer d'outil">⇄ ${outil === 's' ? 'Drone' : 'Rayon'}</button><button class="b p" data-a="envoyer" ${moi && !occupe && cible != null ? '' : 'disabled'}>${lib}</button><button class="b x" data-a="proposer" ${moi && !occupe && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>Proposer</button></div>`;
+  return h + `<div class="defile">${info ? `<p class="aide">${info}</p>` : ''}${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}</div>`;
 }
 function fin() {
   const g = E.gagnant, t = E.g != null ? 'Gagné !' : estSolo ? 'Trouvé !' : g === 2 ? 'Égalité !' : g === E.moi ? 'Gagné !' : 'Perdu…';
@@ -321,10 +367,12 @@ function fin() {
 }
 function regles() {
   const li = (k, t) => `<li>${vignette(k)}<span><b>${CREA[k].nom}</b> (${CREA[k].teinte}) : ${t}</span></li>`;
-  feuilleOuvre(`<h2>Règles</h2><p>Chacun cache cinq sculptures dans sa salle. Le premier qui retrouve toutes celles de l'autre gagne.</p>
-  <h3>À ton tour, une seule action</h3><p><b>Rayon.</b> Choisis une balise du bord. Le rayon file tout droit, et on t'annonce la balise de sortie, la durée du trajet et la couleur de l'écho. Une case traversée prend 1 seconde.</p><p><b>Couleur de l'écho.</b> Chaque sculpture teinte la lumière. L'<b>anneau</b> de la bulle prend la couleur de la première sculpture rencontrée, son <b>cœur</b> celle de la dernière découverte en route. Une seule couleur veut dire une seule sculpture, une bulle vide aucune.</p><p style="display:flex;gap:10px;align-items:center"><span class="ligne" style="width:auto;border:0">${bulle('CP')}</span>D'abord le crochet, puis le paravent en dernier.</p><p><b>Drone.</b> Il survole un carré de 4 cases et dit combien sont occupées.</p><p><b>Proposer.</b> Quand tes cinq sculptures sont posées, tente ta solution. Si elle est fausse, tu apprends combien sont bien placées, mais tu passes ton prochain tour.</p>
+  feuilleOuvre(`<h2>Règles</h2><p>Chacun cache ses sculptures dans sa salle : cinq dans la salle normale, sept dans la grande. Le premier qui retrouve toutes celles de l'autre gagne.</p>
+  <h3>À ton tour, une seule action</h3><p><b>Rayon.</b> Choisis une balise du bord. Le rayon file tout droit, et on t'annonce la balise de sortie, la durée du trajet et la couleur de l'écho. Une case traversée prend 1 seconde.</p><p><b>Couleur de l'écho.</b> Chaque sculpture teinte la lumière. L'<b>anneau</b> de la bulle prend la couleur de la première sculpture rencontrée, son <b>cœur</b> celle de la dernière découverte en route. Une seule couleur veut dire une seule sculpture, une bulle vide aucune.</p><p style="display:flex;gap:10px;align-items:center"><span class="ligne" style="width:auto;border:0">${bulle('CP')}</span>D'abord le crochet, puis le paravent en dernier.</p><p><b>Drone.</b> Il survole un carré de 4 cases et dit combien sont occupées.</p><p><b>Proposer.</b> Quand toutes tes sculptures sont posées, tente ta solution. Si elle est fausse, tu apprends combien sont bien placées, mais tu passes ton prochain tour.</p>
   <h3>Les sculptures</h3><ul>${li('B', 'deux blocs et une lame.')}${li('R', 'une lame entre deux blocs.')}${li('P', 'trois lames en zigzag.')}${li('C', 'une lame et un bloc.')}${li('M', 'le rayon le traverse, mais perd 3 secondes à chaque passage.')}</ul>
-  <p>Un <b>bloc</b> renvoie le rayon d'où il vient. Une <b>lame en biais</b> le fait tourner d'un quart de tour. Deux sculptures ne se touchent jamais, sauf par un coin.</p><p><b>Règle de la lumière.</b> Chaque sculpture doit pouvoir être touchée par au moins un rayon envoyé du bord, rebonds compris. Le jeu le vérifie pour toi.</p>
+  <h3>En plus dans la Grande salle</h3><ul>${li('V', 'le rayon le traverse, mais il efface toutes les couleurs prises avant.')}${li('F', 'le rayon entre par un bout et ressort par l\'autre, dans le même sens. Le fil entre les deux ne gêne pas la lumière.')}</ul>
+  <p><b>Attention, deux sculptures sont glacier</b> : la passerelle et la fibre. Un écho glacier peut venir de l'une, de l'autre ou des deux, et elles ne comptent que pour une seule couleur dans la bulle.</p>
+  <p>Un <b>bloc</b> renvoie le rayon d'où il vient. Une <b>lame en biais</b> le fait tourner d'un quart de tour. Deux sculptures ne se touchent jamais, sauf par un coin.</p><p><b>Règle de la lumière.</b> Chaque sculpture doit pouvoir être touchée par au moins un rayon envoyé du bord, rebonds compris. Le jeu le vérifie pour toi, et il refuse aussi une salle qui aurait deux solutions.</p>
   <h3>Fin de partie</h3><p>Si le joueur qui a commencé trouve le premier, l'autre a une dernière chance de proposer. S'il réussit aussi, c'est l'égalité.</p>
   <h3>Astuces</h3><p>Touche une case vide pour la marquer d'une croix. Touche une ligne du journal pour comparer cet écho avec les sculptures que tu as posées.</p><button class="b p large" data-a="ferme">Compris</button>`);
 }
@@ -360,12 +408,12 @@ const ETAPES = [
   {k: 'C', de: [14], t: 'À toi de jouer : pose le <b>crochet</b>. Le rayon descend après la lame, donc son bloc n\'est pas en dessous. Il est juste derrière, à gauche.'},
   {fin: 1, t: 'Tes cinq sculptures sont en place et tous les échos s\'expliquent. Touche <b>Proposer</b>.</p><p>Dans une vraie partie, une erreur te fait passer ton prochain tour. Propose donc quand tu es sûr de toi.'}
 ];
-const guideNeuf = () => ({...solo.neuf(), code: 'GUIDE', phase: 'pose', pret: false, advPret: true, adv: "l'ordinateur", secret: SALLE_GUIDE, g: 0, fait: false});
+const guideNeuf = () => ({...solo.neuf('P'), code: 'GUIDE', phase: 'pose', pret: false, advPret: true, adv: "l'ordinateur", secret: SALLE_GUIDE, g: 0, fait: false});
 const etape = () => E && E.g != null && E.phase === 'jeu' ? ETAPES[E.g] : null;
 const memePose = (a, b) => !!a && ['x', 'y', 'r'].every(z => a[z] === b[z]);
-const nomArt = k => ({B: "l'équerre", R: 'la passerelle', P: 'le paravent', C: 'le crochet', M: "l'anneau"})[k];
+const nomArt = k => ({B: "l'équerre", R: 'la passerelle', P: 'le paravent', C: 'le crochet', M: "l'anneau", V: 'le voile', F: 'la fibre'})[k];
 function tourOrdinateur(e) {                       // il pose une question au hasard et ne propose jamais
-  const dispo = [...Array(32).keys()].filter(i => !e.advLog.some(l => l.c === i || l.r.s === i)); if (!dispo.length) return;
+  const dispo = [...Array(nbBal()).keys()].filter(i => !e.advLog.some(l => l.c === i || l.r.s === i)); if (!dispo.length) return;
   const rep = reponses(e.pieces).s, utiles = dispo.filter(i => rep[i].c), c = (e.advLog.length ? dispo : utiles)[Math.random() * (e.advLog.length ? dispo : utiles).length | 0];
   e.advLog.push({t: 's', c, r: rep[c]});
 }
@@ -393,38 +441,39 @@ let confirme = false;
 const envoi = (t, c, p, r) => estSolo ? Promise.resolve(solo.jouer(E, t, c, p, r)) : rpc('jouer', {...acces(), p_n: E.log.length, p_type: t, p_cible: c, p_pieces: p ?? null, p_rep: r ?? null});
 const ACT = {
   menu() { E = null; rendre(); }, regles, ferme: feuilleFerme,
-  creer() { const n = vraiNom(); if (!n) return toast("Écris d'abord ton prénom."); if (!remplace()) faire(async () => entrer(await rpc('creer', {p_nom: n}))); },
+  creer() { const n = vraiNom(); if (!n) return toast("Écris d'abord ton prénom."); if (!remplace()) faire(async () => entrer(await rpc('creer', choixFormat() === 'G' ? {p_nom: n, p_format: 'G'} : {p_nom: n}))); },
   rejoindre() { const n = vraiNom(), c = saisieCode.trim().toUpperCase(); if (!n) return toast("Écris d'abord ton prénom."); if (c.length !== 5) return toast('Le code a 5 lettres.'); if (!remplace()) faire(async () => { entrer(await rpc('rejoindre', {p_code: c, p_nom: n})); saisieCode = ''; }); },
   reprendre() { const p = lire('partie'); faire(async () => { try { entrer({jeton: p.jeton, etat: await rpc('etat', {p_code: p.code, p_jeton: p.jeton})}); } catch (e) { if (e.message !== 'RESEAU') ecrire('partie', null); throw e; } }); },
   async partager() { const u = location.origin + location.pathname + '#' + E.code, t = `Rejoins-moi sur Clairverre, code ${E.code}`; try { if (navigator.share) await navigator.share({text: t, url: u}); else { await navigator.clipboard.writeText(t + ' ' + u); toast('Invitation copiée'); } } catch {} },
-  hasard() { mien = hasard(); noter(); rendre(); },
+  hasard() { doublon = null; mien = hasard(); noter(); rendre(); },
   guide() { estSolo = true; jeton = null; E = null; recevoir(lire('guide') || guideNeuf()); },
   suite() { const e = structuredClone(E), p = ETAPES[e.g]; if (p.q) tourOrdinateur(e); e.g++; e.fait = false; cible = null; recevoir(e); },
   montre() { const k = etape()?.k; if (k) { hyp[k] = {...E.secret[k]}; noter(); rendre(); } },
-  pret() { if (E.g != null) return recevoir({...E, phase: 'jeu', pret: true, pieces: structuredClone(mien)}); faire(async () => recevoir(await rpc('poser', {...acces(), p_pieces: mien, p_rep: reponses(mien)}))); },
+  pret() { const autre = autreSolution(mien); if (autre) { doublon = new Set([...ORDRE].filter(k => !memePose(mien[k], autre[k]))); return rendre(); }
+    if (E.g != null) return recevoir({...E, phase: 'jeu', pret: true, pieces: structuredClone(mien)}); faire(async () => recevoir(await rpc('poser', {...acces(), p_pieces: mien, p_rep: reponses(mien)}))); },
   outil() { outil = outil === 's' ? 'd' : 's'; cible = null; rendre(); },
   envoyer() { const t = outil, c = cible; if (c == null) return; faire(async () => { const n = await envoi(t, c); cible = null; choisi = null; if (E.g != null) n.fait = true; recevoir(n); const l = E.log.at(-1); if (l && l.t === 's') { echo = l; setTimeout(() => { echo = null; }, 200); } if (l && E.g == null) toast(l.t === 's' ? `Sortie en ${l.r.s + 1}, ${l.r.t} s, ${nomLueur(l.r.c)}` : l.r ? `${l.r} case${l.r > 1 ? 's occupées' : ' occupée'} sur 4` : 'Zone vide'); }); },
   proposer() { feuilleOuvre(`<h2>Proposer cette solution ?</h2><p>${estSolo ? 'Une erreur coûte 3 coups.' : E.dernier ? "C'est ta dernière chance : juste, c'est l'égalité." : 'Si elle est fausse, tu passes ton prochain tour.'}</p><button class="b p large" data-a="oui">Proposer</button><button class="b large" data-a="ferme">Pas encore</button>`); },
-  oui() { feuilleFerme(); const p = structuredClone(hyp); faire(async () => { recevoir(await envoi('p', null, p, reponses(p))); const l = E.log.at(-1); if (E.phase === 'jeu') toast(l.ok ? `Trouvé ! ${E.adv} a une dernière chance.` : `Raté : ${l.r} bien placée${l.r > 1 ? 's' : ''} sur 5`); }); },
+  oui() { feuilleFerme(); const p = structuredClone(hyp); faire(async () => { recevoir(await envoi('p', null, p, reponses(p))); const l = E.log.at(-1); if (E.phase === 'jeu') toast(l.ok ? `Trouvé ! ${E.adv} a une dernière chance.` : `Raté : ${l.r} bien placée${l.r > 1 ? 's' : ''} sur ${ORDRE.length}`); }); },
   revanche() { faire(async () => recevoir(await rpc('revanche', acces()))); },
-  solo() { estSolo = true; jeton = null; const s = lire('solo'); E = null; recevoir(s && s.phase === 'jeu' ? s : solo.neuf()); },
-  soloNeuf() { recevoir(solo.neuf()); }
+  solo() { estSolo = true; jeton = null; const f = choixFormat(), s = lire(f === 'G' ? 'soloG' : 'solo'); E = null; recevoir(s && s.phase === 'jeu' ? s : solo.neuf(f)); },
+  soloNeuf() { recevoir(solo.neuf(E.format)); }
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
-  if (d.a) ACT[d.a](); else if (d.o) { onglet = d.o; choisi = null; rendre(); } else if (d.l) { choisi = choisi === +d.l ? null : +d.l; rendre(); }
+  if (d.a) ACT[d.a](); else if (d.f) { vraiNom(); ecrire('format', d.f); rendre(); } else if (d.o) { onglet = d.o; choisi = null; rendre(); } else if (d.l) { choisi = choisi === +d.l ? null : +d.l; rendre(); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'code') saisieCode = e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); if (e.target.id === 'nom') ecrire('nom', e.target.value); });
 
 /* ===== Doigt : glisser, tourner, marquer, viser ===== */
 const actives = () => E?.phase === 'pose' && !E.pret ? mien : E?.phase === 'jeu' && onglet === 'chasse' ? hyp : null;
-function point(e) { const r = $('#mer').getBoundingClientRect(), f = 944 / r.width; return [((e.clientX - r.left) * f - 72) / 100, ((e.clientY - r.top) * f - 72) / 100]; }
-const borner = (k, p) => { const [w, h] = taille(k, p.r); p.x = Math.max(0, Math.min(N - w, p.x)); p.y = Math.max(0, Math.min(N - h, p.y)); return p; };
+function point(e) { const r = $('#mer').getBoundingClientRect(), f = (LX * 100 + 144) / r.width; return [((e.clientX - r.left) * f - 72) / 100, ((e.clientY - r.top) * f - 72) / 100]; }
+const borner = (k, p) => { const [w, h] = taille(k, p.r); p.x = Math.max(0, Math.min(LX - w, p.x)); p.y = Math.max(0, Math.min(LY - h, p.y)); return p; };
 app.addEventListener('pointerdown', e => {
   const P = actives(); if (!P || drag || !$('#mer')) return;
   const cas = e.target.closest('[data-c]'), pc = e.target.closest('[data-k]'), [x, y] = point(e);
   let k = cas?.dataset.c || pc?.dataset.k;
-  if (!k && x >= 0 && y >= 0 && x < N && y < N) k = carte(P)[(y | 0) * N + (x | 0)]?.k;
+  if (!k && x >= 0 && y >= 0 && x < LX && y < LY) k = carte(P)[(y | 0) * LX + (x | 0)]?.k;
   if (e.target.closest('[data-b]') || (outil === 'd' && E.phase === 'jeu' && !cas)) k = null;
   if (E.g != null && E.phase === 'jeu') { const p = ETAPES[E.g]; if (k && k !== p.k) k = null; if (!k && (!p.q || E.fait)) return; }
   if (!k && !e.target.closest('#mer')) return;
@@ -440,7 +489,7 @@ addEventListener('pointermove', e => {
   drag.x = x; drag.y = y; $('#vol').setAttribute('transform', `translate(${(x - drag.dx) * 100} ${(y - drag.dy) * 100})`);
   const o = $('#ombre'); o.setAttribute('x', q.x * 100); o.setAttribute('y', q.y * 100); o.setAttribute('width', w * 100); o.setAttribute('height', h * 100); o.setAttribute('visibility', dedans() ? 'visible' : 'hidden');
 });
-const dedans = () => { const [w, h] = taille(drag.k, drag.r), a = drag.x - drag.dx + w / 2, b = drag.y - drag.dy + h / 2; return a > -.6 && b > -.6 && a < N + .6 && b < N + .6; };
+const dedans = () => { const [w, h] = taille(drag.k, drag.r), a = drag.x - drag.dx + w / 2, b = drag.y - drag.dy + h / 2; return a > -.6 && b > -.6 && a < LX + .6 && b < LY + .6; };
 function lacher(e) {
   if (!drag || e.pointerId !== drag.id) return; const d = drag, P = actives(), ok = d.bouge && dedans(); drag = null;
   if (!P || e.type === 'pointercancel') return rendre();
@@ -449,14 +498,15 @@ function lacher(e) {
   else if (d.k && d.p) { if (d.cas) delete P[d.k]; else P[d.k] = borner(d.k, {...d.p, r: (d.p.r + 1) % TOURS[d.k]}); }
   else if (d.k) {                                  // touchée dans le casier : première place libre
     const [w, h] = taille(d.k, 0); let pris = false;
-    for (let y = 0; y <= N - h && !pris; y++) for (let x = 0; x <= N - w && !pris; x++) if (!fautives({...P, [d.k]: {x, y, r: 0}}).has(d.k)) { P[d.k] = {x, y, r: 0}; pris = true; }
+    for (let y = 0; y <= LY - h && !pris; y++) for (let x = 0; x <= LX - w && !pris; x++) if (!fautives({...P, [d.k]: {x, y, r: 0}}).has(d.k)) { P[d.k] = {x, y, r: 0}; pris = true; }
     if (!pris) toast('Plus de place libre.');
-  } else if (E.phase === 'jeu' && d.x > 0 && d.y > 0 && d.x < N && d.y < N) {
-    if (outil === 'd') cible = Math.max(0, Math.min(6, Math.round(d.y) - 1)) * 7 + Math.max(0, Math.min(6, Math.round(d.x) - 1));
-    else { const c = (d.y | 0) * N + (d.x | 0); if (croix[c]) delete croix[c]; else croix[c] = 1; }
+  } else if (E.phase === 'jeu' && d.x > 0 && d.y > 0 && d.x < LX && d.y < LY) {
+    if (outil === 'd') cible = Math.max(0, Math.min(LY - 2, Math.round(d.y) - 1)) * (LX - 1) + Math.max(0, Math.min(LX - 2, Math.round(d.x) - 1));
+    else { const c = (d.y | 0) * LX + (d.x | 0); if (croix[c]) delete croix[c]; else croix[c] = 1; }
   }
   const q = etape()?.q;
   if (q && cible != null) { if (q[0] === 'd') { const x = q[1] % 7, y = q[1] / 7 | 0; cible = d.x > x && d.x < x + 2 && d.y > y && d.y < y + 2 ? q[1] : null; } else if (cible !== q[1]) cible = null; if (cible == null) toast('Touche plutôt le repère qui clignote.'); }
+  doublon = null;
   if (etape()) { croix = {}; if (!q || cible != null) $('#toast').classList.remove('on'); }
   noter(); rendre();
 }
