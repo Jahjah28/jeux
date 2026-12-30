@@ -241,6 +241,22 @@ footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 1
 .cell.labl .cn { padding-left: calc(var(--cs) * .3); }
 #hintBox .hsub { margin: 4px 0 2px; font-size: 13px; color: var(--muted); }
 #hintBox .hsub ul { margin: 2px 0 0; padding-left: 16px; color: var(--ink); }
+#grid.draw { touch-action: none; }
+/* Écran d'accueil */
+#home { position: fixed; inset: 0; z-index: 35; overflow-y: auto; background: var(--bg); padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); }
+#home[hidden] { display: none; }
+#home .hm { max-width: 460px; margin: 0 auto; text-align: center; }
+#home .hart svg { width: min(78vw, 300px); height: auto; display: block; margin: 4px auto 6px; }
+#home .logo { font-family: var(--font-title); font-size: 26px; letter-spacing: .14em; font-weight: 700; }
+#home .htag { color: var(--muted); font-size: 15px; line-height: 1.45; margin: 6px 0 16px; }
+#home .btn { justify-content: flex-start; }
+#home .btn.pri { justify-content: center; }
+#home .btn.big { min-height: 64px; flex-direction: column; gap: 2px; font-size: 17px; }
+#home .btn.big small { margin: 0; font-size: 12px; }
+#home .hl { text-align: left; font-size: 13px; color: var(--muted); margin-top: 12px; }
+#home .hrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#home .hrow .btn { justify-content: center; padding: 0 6px; font-size: 14px; }
+#modes button.on { outline: 2px solid var(--gold); outline-offset: -2px; }
 
 </style>
 </head>
@@ -274,6 +290,7 @@ footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 1
 </div>
 <div id="modal" class="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="home" hidden></div>
 <div id="loading" hidden><div><div class="spin"></div>Le commissaire ouvre<br>un nouveau dossier…</div></div>
 <div id="tutoBox" hidden><button id="tutoClose" class="tx" aria-label="Fermer le tutoriel">✕</button><p id="tutoText"></p><div class="tr"><span id="tutoStep"></span><button id="tutoSkip">Passer</button><button id="tutoNext" class="go">Suivant</button></div></div>
 <script id="core-src">
@@ -334,8 +351,8 @@ function makeRng(seed) {
 const DIFFS = {
   facile:    { key: 'facile',    label: 'Facile',    n: 6, rooms: [5, 6], blocks: [5, 7],  level: 1, maxRel: 1, maxChain: 2, rules: [0.4, 0.2],  cat: { direct: 2.5, medium: 3.5, rel: 0.6 }, removeOrder: ['rel', 'medium', 'direct'], target: { steps: 8, pre: 1, hall: 0 } },
   moyen:     { key: 'moyen',     label: 'Moyen',     n: 7, rooms: [6, 7], blocks: [6, 9],  level: 2, maxRel: 2, maxChain: 3, rules: [0.55, 0.3], cat: { direct: 1.4, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], target: { steps: 14, pre: 0, hall: 0 } },
-  difficile: { key: 'difficile', label: 'Difficile', n: 8, rooms: [6, 8], blocks: [7, 11], level: 2, maxRel: 2, maxChain: 3, tries: 12, rules: [0.6, 0.35], cat: { direct: 1, medium: 4, rel: 0.8 },     removeOrder: ['rel', 'direct', 'medium'], target: { steps: 20, pre: 0, hall: 1 } },
-  expert:    { key: 'expert',    label: 'Expert',    n: 9, rooms: [7, 9], blocks: [9, 13], level: 2, maxRel: 2, maxChain: 3, tries: 8, rules: [0.65, 0.4], cat: { direct: 0.8, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], target: { steps: 26, pre: 0, hall: 1 } }
+  difficile: { key: 'difficile', label: 'Difficile', n: 8, rooms: [6, 8], blocks: [7, 11], level: 2, maxRel: 2, maxChain: 3, tries: 8, rules: [0.6, 0.35], cat: { direct: 1, medium: 4, rel: 0.8 },     removeOrder: ['rel', 'direct', 'medium'], target: { steps: 20, pre: 0, hall: 1 } },
+  expert:    { key: 'expert',    label: 'Expert',    n: 9, rooms: [7, 9], blocks: [9, 13], level: 2, maxRel: 2, maxChain: 3, tries: 4, rules: [0.65, 0.4], cat: { direct: 0.8, medium: 4, rel: 0.8 },   removeOrder: ['rel', 'direct', 'medium'], target: { steps: 26, pre: 0, hall: 1 } }
 };
 const DIFF_KEYS = ['facile', 'moyen', 'difficile', 'expert'];
 
@@ -578,6 +595,7 @@ function allRules(P, clues) {
 function ruleText(ru) {
   if (ru.txt) return ru.txt;
   const nb = k => NB[k] || String(k);
+  if (ru.t === 'vic') return 'Personne n’a de témoignage sur la victime : on sait seulement qu’elle était seule avec le meurtrier. Une seule autre personne se trouvait donc dans sa pièce.';
   if (ru.t === 'empty') return ru.k === 0 ? "Aucune pièce n'était vide." : ru.k === 1 ? 'Une pièce, et une seule, était vide.' : `Exactement ${nb(ru.k)} pièces étaient vides.`;
   if (ru.t === 'maxroom') return `Aucune pièce n'abritait plus de ${nb(ru.m)} personnes.`;
   if (ru.t === 'count') {
@@ -609,6 +627,13 @@ function ruleStatus(ru, P, pos) {
     const cnt = {}; for (const c of pos) if (c >= 0) cnt[P.rooms[c]] = (cnt[P.rooms[c]] || 0) + 1;
     if (Object.values(cnt).some(v => v > ru.m)) return 'bad';
     return full ? 'sat' : 'open';
+  }
+  if (ru.t === 'vic') {
+    const cv = pos[P.victim]; if (cv < 0) return 'open';
+    const room = P.rooms[cv], inside = pos.filter((c, p) => p !== P.victim && c >= 0 && P.rooms[c] === room).length;
+    const left = pos.filter(c => c < 0).length;
+    if (inside > 1 || inside + left < 1) return 'bad';
+    return full ? (inside === 1 ? 'sat' : 'bad') : 'open';
   }
   if (ru.t === 'count') {
     const set = ruleCells(ru, P), placed = pos.filter(c => c >= 0);
@@ -814,6 +839,28 @@ function logicSolve(P, clues, level, wantTrace, init) {
           }
           if (cells.length) { rec({ k: 'gMax', ru, room, ps: inside, cells, targets }); checkPlaced(); return true; }
         }
+      } else if (ru.t === 'vic') {
+        // La victime était seule avec le meurtrier : exactement une autre personne dans sa pièce
+        const V = P.victim, rs = []; for (let p = 0; p < n; p++) rs.push(roomsOf(p));
+        const others = room => { let maybe = 0, sure = []; for (let q = 0; q < n; q++) { if (q === V || !rs[q].has(room)) continue; maybe++; if (rs[q].size === 1) sure.push(q); } return { maybe, sure }; };
+        // a) la victime ne peut pas être dans une pièce où personne d'autre ne peut aller, ni où deux autres sont déjà sûrs d'être
+        const cells = [], rooms = new Set();
+        for (let c = 0; c < N; c++) if (cand[V][c]) { const o = others(P.rooms[c]); if (o.maybe === 0 || o.sure.length >= 2) { cand[V][c] = 0; cells.push(c); rooms.add(P.rooms[c]); } }
+        if (cells.length) { rec({ k: 'gVic', ru, p: V, cells, rooms: [...rooms], left: listOf(V) }); checkPlaced(); return true; }
+        // b) pièce de la victime connue : comme « exactement deux personnes dans cette pièce »
+        if (rs[V].size === 1) {
+          const room = [...rs[V]][0], o = others(room);
+          if (o.sure.length === 1) {
+            const cl = [], targets = [];
+            for (let q = 0; q < n; q++) { if (q === V || q === o.sure[0]) continue; let hit = false; for (let c = 0; c < N; c++) if (cand[q][c] && P.rooms[c] === room) { cand[q][c] = 0; cl.push(c); hit = true; } if (hit) targets.push(q); }
+            if (cl.length) { rec({ k: 'gFull', ru, room, ps: [V, o.sure[0]], cells: [...new Set(cl)], targets }); checkPlaced(); return true; }
+          }
+          if (o.maybe === 1) {
+            const q = [...Array(n).keys()].find(x => x !== V && rs[x].has(room)), cl = [];
+            for (let c = 0; c < N; c++) if (cand[q][c] && P.rooms[c] !== room) { cand[q][c] = 0; cl.push(c); }
+            if (cl.length) { rec({ k: 'gNeed', ru, room, ps: [V, q], cells: cl, targets: [q] }); checkPlaced(); return true; }
+          }
+        }
       } else if (ru.t === 'count') {
         const set = ruleSets[i], sure = [], maybe = [];
         for (let p = 0; p < n; p++) {
@@ -940,6 +987,7 @@ function makeRooms(n, R, rng) {
 function buildPool(P) {
   const n = P.n, h = n >> 1, pool = [];
   for (let p = 0; p < n; p++) {
+    if (p === P.victim) { pool.push([]); continue; } // la victime ne témoigne pas
     const L = [], c = P.pos[p], r = (c / n) | 0, k = c % n, rm = P.rooms[c];
     const add = (o, cat, w) => { o.a = p; o.cat = cat; o.w = w; o.key = clueKey(o); L.push(o); };
     add({ t: 'room', room: rm }, 'direct', 1.3);
@@ -967,7 +1015,8 @@ function buildPool(P) {
     for (let q = 0; q < n; q++) {
       if (q === p) continue;
       const cq = P.pos[q], rq = (cq / n) | 0, kq = cq % n;
-      if (P.rooms[cq] === rm) add({ t: 'same', b: q }, 'rel', 2.5); else add({ t: 'diff', b: q }, 'rel', 1.2);
+      // « même pièce que la victime » désignerait le meurtrier : pas de pièce commune/différente avec elle
+      if (q !== P.victim) { if (P.rooms[cq] === rm) add({ t: 'same', b: q }, 'rel', 2.5); else add({ t: 'diff', b: q }, 'rel', 1.2); }
       if (r === rq - 1) add({ t: 'rowm1', b: q }, 'rel', 1); else if (r === rq + 1) add({ t: 'rowp1', b: q }, 'rel', 1);
       else add({ t: r < rq ? 'rowlt' : 'rowgt', b: q }, 'rel', 0.45);
       if (k === kq - 1) add({ t: 'colm1', b: q }, 'rel', 1); else if (k === kq + 1) add({ t: 'colp1', b: q }, 'rel', 1);
@@ -1004,7 +1053,7 @@ function chooseClues(P, D, rng) {
   for (let it = 0; it < 4 * n && !res.solved; it++) {
     if (res.bad) return null; // ne doit jamais arriver (indices vrais)
     const counts = []; for (let p = 0; p < n; p++) { let s = 0; for (const v of res.cand[p]) s += v; counts.push(s); }
-    const open = [...Array(n).keys()].filter(p => counts[p] > 1);
+    const open = [...Array(n).keys()].filter(p => counts[p] > 1 && p !== P.victim);
     let best = null, bestRes = null;
     for (let t = 0; t < 5; t++) {
       const p = rng.weighted(open, q => counts[q]), c = sample(p);
@@ -1218,7 +1267,8 @@ function generatePuzzle(diffKey, seed) {
     const vr = rooms[pos[victim]];
     P.murderer = pos.findIndex((c, i) => i !== victim && rooms[c] === vr);
     // 3-5) Indices
-    P.rules = chooseRules(P, D, rng);
+    // La victime n'a pas de témoignage : on sait seulement qu'elle était seule avec le meurtrier
+    P.rules = [{ t: 'vic' }].concat(chooseRules(P, D, rng));
     const clues = chooseClues(P, D, rng);
     if (!clues) continue;
     P.clues = clues;
@@ -1231,6 +1281,7 @@ function generatePuzzle(diffKey, seed) {
     // Ne garde que les règles de la scène réellement utiles au raisonnement
     // (une par une : retirer deux règles redondantes entre elles casserait l'énigme)
     for (const ru of P.rules.slice()) {
+      if (ru.t === 'vic') continue; // règle du jeu, toujours affichée
       const Q = Object.assign({}, P, { rules: P.rules.filter(x => x !== ru) });
       if (logicSolve(Q, P.clues, P.level, false).solved) P.rules = Q.rules;
     }
@@ -1632,6 +1683,13 @@ function renderLegend() {
   $('#legend').innerHTML = h;
 }
 
+// Carte de la victime : pas de témoignage, seulement ce qu'on sait du crime
+function vicLine(i) {
+  const P = S.P, ru = (P.rules || []).find(r => r.t === 'vic');
+  if (i !== P.victim || !ru) return '';
+  const e = P.people[i].g === 'f' ? 'elle' : 'il', seul = P.people[i].g === 'f' ? 'seule' : 'seul';
+  return `<span class="${ruleStatus(ru, P, S.place)}">Pas de témoignage. On sait seulement qu’${e} était ${seul} avec le meurtrier : une seule autre personne se trouvait dans sa pièce.</span>`;
+}
 function renderPeople() {
   const P = S.P;
   const items = P.people.map((p, i) => {
@@ -1642,15 +1700,15 @@ function renderPeople() {
       let t = clueText(cl, P);
       if (j > 0 && t.startsWith(p.name + ' ') && !t.startsWith(p.name + ' et ')) t = (p.g === 'f' ? 'Elle' : 'Il') + t.slice(p.name.length);
       return `<span class="${clueStatus(cl, P, S.place)}">${esc(t)}</span>`;
-    }).join(' ') + '</div>';
+    }).join(' ') + vicLine(i) + '</div>';
     const tag = i === P.victim ? '<span class="tag v">Victime</span>' : '<span class="tag">Suspect</span>';
     return `<li class="${cls.join(' ')}" data-p="${i}" role="button" aria-pressed="${i === S.sel}">
       <div class="avw">${faceOf(i)}</div>
       <div class="pb"><div class="pn">${esc(p.name)} ${tag}</div>${lines}</div></li>`;
   });
-  // La victime en premier, puis les suspects
-  const order = [P.victim, ...P.people.map((_, i) => i).filter(i => i !== P.victim)];
-  const rules = P.rules || [];
+  // Les suspects, puis la victime toujours en bas de la liste
+  const order = [...P.people.map((_, i) => i).filter(i => i !== P.victim), P.victim];
+  const rules = (P.rules || []).filter(ru => ru.t !== 'vic'); // la règle de la victime s'affiche sur sa carte
   const rulesHtml = rules.length ? `<li class="rules"><div class="rh">⚖️ Règle${rules.length > 1 ? 's' : ''} de la scène</div>${rules.map(ru => `<div class="cl ${ruleStatus(ru, P, S.place)}">${esc(ruleText(ru))}</div>`).join('')}</li>` : '';
   $('#people').innerHTML = rulesHtml + order.map(i => items[i]).join('');
   const placed = S.place.filter(c => c >= 0).length;
@@ -1658,6 +1716,7 @@ function renderPeople() {
 }
 
 function renderTools() {
+  $('#grid').classList.toggle('draw', S.mode !== 'place' && !S.done); // en Croix/Notes, glisser dessine au lieu de faire défiler
   document.querySelectorAll('#modes button').forEach(b => { const on = b.dataset.mode === S.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('#bUndo').disabled = !S.hist.length || S.done;
   $('#bRedo').disabled = !S.fut.length || S.done;
@@ -1695,6 +1754,44 @@ function toast(msg, ms = 2200) {
 /* ---------------------------------------------------------------------
    MODULE 10 — INTERACTIONS
    --------------------------------------------------------------------- */
+/* Glisser le doigt sur la grille (modes Croix et Notes) : pose — ou efface — sur toutes les cases traversées.
+   La première case décide : si elle était vide on pose, sinon on efface. Une seule annulation défait tout le trait. */
+const stroke = { on: false, start: -1, last: -1, add: true, moved: false, justDone: false };
+function strokeOk(c) { return !isBlocked(S.P, c) && personAt(c) < 0; }
+function strokeApply(c) {
+  if (!strokeOk(c)) return;
+  if (S.mode === 'cross') { S.x[c] = stroke.add ? 1 : 0; if (stroke.add) S.cn[c] = 0; }
+  else { const bit = 1 << S.sel; if (stroke.add) { S.cn[c] |= bit; S.x[c] = 0; } else S.cn[c] &= ~bit; }
+}
+function cellAtPoint(x, y) { const el = document.elementFromPoint(x, y); const cell = el && el.closest && el.closest('#grid .cell'); return cell ? +cell.dataset.c : -1; }
+function bindStroke() {
+  const g = $('#grid');
+  g.addEventListener('pointerdown', e => {
+    if (!S || S.done || S.mode === 'place' || (S.mode === 'note' && S.sel < 0)) return;
+    const c = cellAtPoint(e.clientX, e.clientY); if (c < 0) return;
+    Object.assign(stroke, { on: true, start: c, last: c, moved: false });
+    try { g.setPointerCapture(e.pointerId); } catch (err) { /* sans capture : suit quand même */ }
+  });
+  g.addEventListener('pointermove', e => {
+    if (!stroke.on) return;
+    const c = cellAtPoint(e.clientX, e.clientY);
+    if (c < 0 || c === stroke.last) return;
+    if (!stroke.moved) {
+      // Début du trait : la première case décide (poser ou effacer), un seul retour en arrière pour tout le trait
+      const c0 = stroke.start;
+      stroke.add = S.mode === 'cross' ? !S.x[c0] : !(S.cn[c0] & (1 << S.sel));
+      S.hist.push(snap()); if (S.hist.length > 300) S.hist.shift(); S.fut = [];
+      stroke.moved = true; strokeApply(c0);
+    }
+    stroke.last = c; strokeApply(c); hint = null; renderGrid(); vibrate(4);
+  });
+  const end = () => {
+    if (!stroke.on) return;
+    stroke.on = false;
+    if (stroke.moved) { stroke.justDone = true; setTimeout(() => { stroke.justDone = false; }, 400); update(); }
+  };
+  g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
 function onCell(c) {
   if (!S || S.done) return;
   const P = S.P, who = personAt(c), blocked = isBlocked(P, c);
@@ -1762,7 +1859,7 @@ function clearAll() {
 function stepWhy(st) {
   const P = S.P, nm = i => `<b>${esc(P.people[i].name)}</b>`, q = cl => `« ${esc(clueText(cl, P))} »`;
   const few = (cells, pre) => (cells.length <= 6 ? `${pre} ${cellsFr(cells, 'ou')}` : `sur ${cells.length} cases`);
-  const src = ru => `${ru.txt ? 'Témoignage' : 'Règle de la scène'} « ${esc(ruleText(ru))} »`;
+  const src = ru => ru.t === 'vic' ? 'Le crime (la victime était seule avec le meurtrier)' : `${ru.txt ? 'Témoignage' : 'Règle de la scène'} « ${esc(ruleText(ru))} »`;
   const axes = (axis, idxs) => (axis ? 'les colonnes ' + listFr(idxs.map(i => COLS[i])) : 'les rangées ' + listFr(idxs.map(i => String(i + 1))));
   switch (st.k) {
     case 'unary':
@@ -1784,6 +1881,7 @@ function stepWhy(st) {
     case 'hallH': return `${axes(st.axis, st.idxs)[0].toUpperCase() + axes(st.axis, st.idxs).slice(1)} ne peuvent accueillir que ${listFr(st.ps.map(nm))}. Ces personnes y sont donc forcément.`;
     case 'gFill': return `${src(st.ru)} : il faut quelqu'un ${esc(P.roomInfo[st.room].dans)}, et seul${P.people[st.p].g === 'f' ? 'e' : ''} ${nm(st.p)} peut encore y aller.`;
     case 'gEmpty': return `${src(st.ru)} : les pièces déjà sûres d'être occupées suffisent, les autres restent vides.`;
+    case 'gVic': return `${src(st.ru)} : ${nm(st.p)} n'était pas ${esc(listFr(st.rooms.map(r => P.roomInfo[r].dans)))}, car il n'y aurait pas exactement une autre personne avec ${P.people[st.p].g === 'f' ? 'elle' : 'lui'}. Il reste ${st.left.length <= 6 ? cellsFr(st.left, 'ou') : st.left.length + ' cases'}.`;
     case 'gMax': return `${src(st.ru)} : ${listFr(st.ps.map(nm))} sont forcément ${esc(P.roomInfo[st.room].dans)}, personne d'autre ne peut y entrer.`;
     case 'gFull': return `${src(st.ru)} : ${st.ps.length ? listFr(st.ps.map(nm)) + ' la respectent forcément et le compte est atteint' : 'personne ne peut la respecter'}, les autres ne peuvent donc pas la respecter.`;
     case 'gNeed': return `${src(st.ru)} : seuls ${listFr(st.ps.map(nm))} peuvent encore la respecter, et il en faut ${st.ps.length} : ils la respectent tous.`;
@@ -1793,7 +1891,7 @@ function stepWhy(st) {
 // Raison courte d'une exclusion, pour une ligne « Suspect : raison »
 function stepShort(st, ps) {
   const P = S.P, nm = i => `<b>${esc(P.people[i].name)}</b>`, q = cl => `« ${esc(clueText(cl, P))} »`;
-  const src = ru => `${ru.txt ? 'témoignage' : 'règle de la scène'} « ${esc(ruleText(ru))} »`;
+  const src = ru => ru.t === 'vic' ? 'le crime (la victime était seule avec le meurtrier)' : `${ru.txt ? 'témoignage' : 'règle de la scène'} « ${esc(ruleText(ru))} »`;
   const axes = (axis, idxs) => (axis ? (idxs.length > 1 ? 'les colonnes ' : 'la colonne ') + listFr(idxs.map(i => COLS[i])) : (idxs.length > 1 ? 'les rangées ' : 'la rangée ') + listFr(idxs.map(i => String(i + 1))));
   switch (st.k) {
     case 'unary': return q(st.cl);
@@ -1809,6 +1907,7 @@ function stepShort(st, ps) {
     case 'hallH': return `seuls ${listFr(st.ps.map(nm))} peuvent occuper ${axes(st.axis, st.idxs)} : ils y sont forcément.`;
     case 'gFill': return `${src(st.ru)} : ${nm(st.p)} doit aller ${esc(P.roomInfo[st.room].dans)}.`;
     case 'gEmpty': return `${src(st.ru)} : cette pièce reste vide.`;
+    case 'gVic': return `${src(st.ru)} : personne d'autre ne pourrait être avec la victime dans cette pièce, ou il y aurait déjà deux personnes.`;
     case 'gMax': return `${src(st.ru)} : ${listFr(st.ps.map(nm))} remplissent déjà ${esc(P.roomInfo[st.room].dans.replace(/^dans /, ''))}.`;
     case 'gFull': case 'gNeed': return `${src(st.ru)} : le compte est déjà atteint par d'autres.`;
   }
@@ -1823,7 +1922,7 @@ function clueZone(cl) {
 // Personnes dont une étape retire des cases
 function stepWho(st) {
   switch (st.k) {
-    case 'unary': case 'arc': case 'hidden': case 'gFill': return [st.p];
+    case 'unary': case 'arc': case 'hidden': case 'gFill': case 'gVic': return [st.p];
     case 'hallH': return st.ps;
     default: return st.targets || [];
   }
@@ -2034,11 +2133,63 @@ function currentStreak() {
 function openSheet(html) { $('#sheet').innerHTML = html; $('#modal').hidden = false; $('#sheet').scrollTop = 0; }
 function closeSheet() { $('#modal').hidden = true; }
 
+/* ---------------------------------------------------------------------
+   ÉCRAN D'ACCUEIL : reprendre, énigme du jour, nouvelle enquête, apprendre, statistiques
+   --------------------------------------------------------------------- */
+let homeOpen = false;
+// Illustration originale : un plan de scène vu de haut, une loupe et une épingle rouge
+const HOME_ART = `<svg viewBox="0 0 220 150" aria-hidden="true">
+  <rect x="18" y="16" width="150" height="118" rx="10" fill="#fbf6ea" stroke="#d9c79c" stroke-width="2"/>
+  <g transform="translate(30 28)">
+    <rect width="40" height="40" fill="hsl(150 55% 84%)"/><rect x="40" width="40" height="40" fill="hsl(150 55% 84%)"/><rect x="80" width="46" height="40" fill="hsl(28 70% 86%)"/>
+    <rect y="40" width="40" height="54" fill="hsl(265 50% 87%)"/><rect x="40" y="40" width="86" height="54" fill="hsl(205 60% 86%)"/>
+    <path d="M0 0H126V94H0Z M80 0V40 M40 40V94 M0 40H126" fill="none" stroke="#3a3f4b" stroke-width="3"/>
+    <path d="M40 0V40 M80 40V94 M0 20H126 M0 67H126 M20 0V94 M60 0V94 M103 0V94" stroke="rgba(40,45,60,.18)" stroke-width="1"/>
+    <text x="10" y="60" font-size="15" font-weight="900" fill="#15171c" opacity=".55">✕</text>
+    <text x="50" y="16" font-size="12" font-weight="800" fill="#c4912f">A</text><text x="64" y="16" font-size="12" font-weight="800" fill="#4c7fd6">B</text>
+    <circle cx="92" cy="78" r="9" fill="#fff" stroke="#8b1a1a" stroke-width="3"/><text x="88" y="83" font-size="12" font-weight="900" fill="#8b1a1a">✝</text>
+  </g>
+  <circle cx="160" cy="92" r="30" fill="rgba(255,255,255,.35)" stroke="#2f3440" stroke-width="7"/>
+  <path d="M182 114 L204 136" stroke="#2f3440" stroke-width="11" stroke-linecap="round"/>
+  <path d="M182 114 L204 136" stroke="#c4912f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M146 76 a20 20 0 0 1 22 -4" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>`;
+function renderHome() {
+  const g = S && !S.done ? S : null, D = g ? DIFFS[g.P.diff] : null;
+  const seg = DIFF_KEYS.map(k => `<button data-hdiff="${k}" class="${prefs.diff === k ? 'on' : ''}">${DIFFS[k].label}<small>${DIFFS[k].n}×${DIFFS[k].n}</small></button>`).join('');
+  const doneToday = stats.lastDaily === todayStr();
+  $('#home').innerHTML = `<div class="hm">
+    <div class="hart">${HOME_ART}</div>
+    <div class="logo">GRILLE CRIMINELLE</div>
+    <p class="htag">Une victime, des suspects, une seule vérité.<br>Place chacun sur le plan et démasque le coupable.</p>
+    ${g ? `<button class="btn pri big" data-h="resume">▶ Reprendre l’enquête<small>${esc(g.P.title)} · ${D.label} · ${fmtTime(g.elapsed)}</small></button>` : ''}
+    <div class="hl">Difficulté</div><div class="seg">${seg}</div>
+    <button class="btn ${g ? '' : 'pri'}" data-h="new">🔎 Nouvelle enquête</button>
+    <button class="btn" data-h="daily">📅 Énigme du jour <small>${doneToday ? 'résolue ✔' : todayStr().split('-').reverse().slice(0, 2).join('/')}</small></button>
+    <div class="hrow"><button class="btn" data-h="tuto">🎓 Apprendre</button><button class="btn" data-h="rules">📜 Règles</button><button class="btn" data-h="stats">📊 Stats</button></div>
+  </div>`;
+}
+function openHome() { homeOpen = true; closeSheet(); renderHome(); $('#home').hidden = false; window.scrollTo({ top: 0 }); }
+function closeHome() { homeOpen = false; $('#home').hidden = true; }
+function onHome(e) {
+  const d = e.target.closest('[data-hdiff]');
+  if (d) { prefs.diff = d.dataset.hdiff; savePrefs(); prefetch(prefs.diff); return renderHome(); }
+  const b = e.target.closest('[data-h]'); if (!b) return;
+  switch (b.dataset.h) {
+    case 'resume': closeHome(); renderAll(); return;
+    case 'new': closeHome(); return startGame(prefs.diff, null);
+    case 'daily': closeHome(); return startDaily();
+    case 'tuto': closeHome(); if (S && !S.done) { renderAll(); return startTuto(); } prefs.tuto = false; return startGame('facile', null);
+    case 'rules': return openRules();
+    case 'stats': return openStats();
+  }
+}
 function openMenu() {
   const seg = DIFF_KEYS.map(k => `<button data-diff="${k}" class="${prefs.diff === k ? 'on' : ''}">${DIFFS[k].label}<small>${DIFFS[k].n}×${DIFFS[k].n}</small></button>`).join('');
   const doneToday = S && S.daily === todayStr() && S.done && S.P.diff === prefs.diff;
   openSheet(`<h2>Menu</h2>
     <div style="font-size:13px;color:var(--muted)">Difficulté</div><div class="seg">${seg}</div>
+    <button class="btn" data-act="home">🏠 Accueil</button>
     <button class="btn pri" data-act="new">🔎 Nouvelle énigme</button>
     <button class="btn" data-act="daily">📅 Énigme du jour <small>${doneToday ? 'résolue ✔' : todayStr().split('-').reverse().slice(0, 2).join('/')}</small></button>
     <button class="btn" data-act="rules">📜 Règles</button>
@@ -2065,12 +2216,13 @@ function openRules() {
       <li>Un témoignage respecté se grise, un témoignage contredit passe en rouge.</li></ul>
     <h3>Le coupable</h3>
     <p>Certaines énigmes ajoutent une ou deux <b>règles de la scène</b>, valables pour tout le monde (par exemple « Exactement une pièce est vide » ou « Aucune pièce n'abrite plus de deux personnes »). Elles s'affichent en haut des témoignages.</p>
-    <p>Le meurtrier est <b>le seul suspect qui se trouve dans la même pièce que la victime</b>, seul avec elle. Quand tout le monde est placé, touche <b>Accuser</b>.</p>
+    <p>La victime ne témoigne pas : on sait seulement qu'elle était <b>seule avec le meurtrier</b>. Une seule autre personne se trouvait donc dans sa pièce, et c'est le coupable. Quand tout le monde est placé, touche <b>Accuser</b>.</p>
     <h3>Commandes</h3><ul>
       <li>Touche un personnage, puis une case pour l'y placer. Touche-le de nouveau sur la grille pour le retirer.</li>
       <li><b>Croix</b> : passe en mode <b>✕ Croix</b> (sous la grille), puis touche les cases à exclure. Touche encore pour enlever. En mode Placer, toucher une case vide sans personnage sélectionné pose aussi une croix.</li>
       <li>Quand tu places un personnage, des <b>croix grises</b> apparaissent automatiquement sur sa rangée et sa colonne. Elles disparaissent si tu le retires.</li>
       <li><b>Notes</b> : passe en mode <b>Notes</b>, choisis un personnage et touche une case pour y inscrire sa petite initiale (candidat possible).</li>
+      <li>En mode Croix ou Notes, <b>glisse le doigt</b> sur la grille pour traiter plusieurs cases d'un coup. Si la première case était vide, on pose partout ; sinon on efface. <b>Annuler</b> défait tout le geste.</li>
       <li>La grille reste affichée en haut pendant que tu fais défiler les témoignages.</li>
       <li>Les rangées et colonnes déjà occupées sont hachurées. Les conflits clignotent en rouge.</li>
       <li><b>Indice</b> te dit quoi faire ensuite (placer quelqu'un, poser des croix ou noter 2-3 cases), en nommant les cases (colonnes A, B, C…, rangées 1, 2, 3…) et en expliquant pourquoi. <b>Appliquer</b> le fait pour toi. <b>Vérifier</b> montre les erreurs.</li></ul>
@@ -2110,7 +2262,7 @@ const ahead = {};
 function prefetch(diff) { if (!ahead[diff]) { ahead[diff] = genAsync(diff, randomSeed()); ahead[diff].catch(() => { delete ahead[diff]; }); } }
 
 function startGame(diff, daily) {
-  closeSheet();
+  closeSheet(); closeHome();
   $('#loading').hidden = false;
   let job;
   if (!daily && ahead[diff]) { job = ahead[diff]; delete ahead[diff]; }
@@ -2185,18 +2337,20 @@ function applyTheme() {
   document.querySelector('meta[name="theme-color"]').setAttribute('content', prefs.theme === 'light' ? '#ffffff' : '#0f1014');
 }
 function bind() {
-  $('#grid').addEventListener('click', e => { const el = e.target.closest('.cell'); if (el) onCell(+el.dataset.c); });
+  $('#grid').addEventListener('click', e => { if (stroke.justDone) { stroke.justDone = false; return; } const el = e.target.closest('.cell'); if (el) onCell(+el.dataset.c); });
+  bindStroke();
   $('#people').addEventListener('click', e => { const el = e.target.closest('.pp'); if (el) onPerson(+el.dataset.p); });
   $('#modes').addEventListener('click', e => {
     const b = e.target.closest('[data-mode]'); if (!b || !S) return;
     S.mode = b.dataset.mode;
     if (S.mode === 'cross') S.sel = -1;
     update(); vibrate(6);
-    toast({ place: 'Placer : touche un personnage puis une case.', cross: 'Croix : touche les cases à exclure (encore une fois pour enlever).', note: 'Notes : choisis un personnage puis touche une case pour noter son initiale.' }[S.mode]);
+    // pas de message : le bouton choisi est mis en évidence
   });
   $('#bUndo').onclick = undo; $('#bRedo').onclick = redo; $('#bClear').onclick = clearAll;
   $('#bHint').onclick = giveHint; $('#bCheck').onclick = check;
   $('#bAccuse').onclick = openAccuse; $('#bMenu').onclick = openMenu;
+  $('#home').addEventListener('click', onHome);
   $('#pStory').onclick = () => $('#pStory').classList.toggle('clamp');
   $('#hintBox').addEventListener('click', e => { if (e.target.closest('.hx')) { hint = null; update(); } else if (e.target.closest('.ha')) applyHint(); });
   $('#modal').addEventListener('click', e => {
@@ -2206,6 +2360,7 @@ function bind() {
     const a = e.target.closest('[data-acc]'); if (a) return accuse(+a.dataset.acc);
     const act = e.target.closest('[data-act]'); if (!act) return;
     switch (act.dataset.act) {
+      case 'home': return openHome();
       case 'new': return startGame(prefs.diff, null);
       case 'daily': return startDaily();
       case 'rules': return openRules();
@@ -2227,7 +2382,7 @@ function bind() {
   let last = Date.now();
   setInterval(() => {
     const now = Date.now(), dt = (now - last) / 1000; last = now;
-    if (!S || S.done || document.hidden || tutoI >= 0 || dt > 5) return;
+    if (!S || S.done || document.hidden || tutoI >= 0 || homeOpen || dt > 5) return;
     S.elapsed += dt; $('#timer').textContent = fmtTime(S.elapsed);
     if (Math.floor(S.elapsed) % 5 === 0) saveGame();
   }, 1000);
@@ -2241,9 +2396,10 @@ function boot() {
     S = Object.assign(newState(g.P, g.daily), g, { sel: -1 });
     if (!S.mode) S.mode = g.notes ? 'note' : 'place'; delete S.notes;
     renderAll();
-    if (!prefs.tuto) startTuto();
-    setTimeout(() => prefetch(prefs.diff), 1500);
-  } else startGame(prefs.diff, null);
+  }
+  // On arrive toujours sur l'accueil (la partie en cours attend derrière)
+  openHome();
+  setTimeout(() => prefetch(prefs.diff), 800);
 }
 boot();
 
