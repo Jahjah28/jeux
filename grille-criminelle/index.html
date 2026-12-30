@@ -1991,7 +1991,7 @@ function giveHint() {
       const states = [K.cand].concat(tr.map(t => t.snap));
       // Pour chaque suspect de ps, l'étape (avant upto) qui l'a exclu de chacune des cases ; une ligne par raison.
       // D'abord les témoignages (le nom en gras suffit), puis les déductions.
-      const exclusionLines = (cells, ps, upto) => {
+      const exclusionLines = (cells, ps, upto, nested = false) => {
         const groups = new Map();
         for (const c of cells) for (const p of ps) {
           let when = -1;
@@ -2009,10 +2009,11 @@ function giveHint() {
             lines[0].push(t.replace(esc(name), `<b>${esc(name)}</b>`).replace(/\.$/, '') + part + '.');
           } else {
             const r = stepShort(st, [...g.ps]), k = r + '|' + part, prev = lines[1].find(l => l.k === k);
-            if (prev) g.ps.forEach(q => prev.ps.push(q)); else lines[1].push({ k, ps: [...g.ps], part, r });
+            if (prev) g.ps.forEach(q => prev.ps.push(q)); else lines[1].push({ k, ps: [...g.ps], part, r, i });
           }
         });
-        return [...lines[0], ...lines[1].map(l => `${listFr(l.ps.map(nm))}${l.part} : ${l.r}`)];
+        // « seul X peut aller dans cette ligne » : on détaille aussi pourquoi les autres n'y vont pas (un niveau)
+        return [...lines[0], ...lines[1].map(l => `${listFr(l.ps.map(nm))}${l.part} : ${l.r}${nested ? '' : othersWhy(tr[l.i], l.i)}`)];
       };
       // Cases encore ouvertes (ni barrées, ni occupées, ni bloquées) parmi une liste
       const openOf = cells => cells.filter(c => !K.crossed[c] && !K.occ.has(c));
@@ -2025,7 +2026,7 @@ function giveHint() {
         else if (st.k === 'gFill') { zone = []; for (let c = 0; c < n * n; c++) if (P.rooms[c] === st.room) zone.push(c); ps = [st.p]; label = P.roomInfo[st.room].nom.toLowerCase(); }
         else return '';
         const open = openOf(zone), others = free.filter(q => !ps.includes(q));
-        const L = exclusionLines(open, others, i);
+        const L = exclusionLines(open, others, i, true);
         if (!L.length) return '';
         const crossedNote = open.length < zone.filter(c => !isBlocked(P, c)).length ? ` Les autres cases de ${esc(label)} sont déjà barrées ou prises ; il reste ${cellsFr(open, 'et')}.` : '';
         return `<div class="hsub">Pourquoi personne d'autre :${crossedNote}<ul>${L.map(t => `<li>${t}</li>`).join('')}</ul></div>`;
