@@ -91,7 +91,7 @@ input::placeholder{color:#6f6a63}
 <div id="haut"></div><div id="app"></div><div id="toast" role="status"></div><div id="voile"><div id="feuille"></div></div>
 <script>
 'use strict';
-const VERSION = 'Version du 30 décembre, n° 4';
+const VERSION = 'Version du 1er janvier, n° 5';
 if (navigator.standalone) document.documentElement.classList.add('pose');
 /* ===== Réglages du relais en ligne ===== */
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -259,8 +259,21 @@ async function rpc(f, a) {
   catch { throw Error('RESEAU'); } finally { clearTimeout(mt); }
   const j = await r.json().catch(() => null);
   if (!r.ok) throw Error(j && MSG[j.message] ? j.message : 'RESEAU');
+  if (['poser', 'jouer', 'revanche', 'quitter'].includes(f)) prevenir(a.p_code, a.p_jeton); else if (f === 'rejoindre') prevenir(j.etat.code, j.jeton);
   return j;
 }
+// Notifications : l'envoi passe par une petite fonction du relais, qui vérifie elle-même à qui c'est de jouer.
+const CLE_PUSH = 'BANSjem77KoS-JXN5tpaKzP8oo-Wr6qlYCyaCDNI6qrV1trYOINkCdIHQzRztk9Aff1f2wi0yA3RHZYFM0JHH0E', pushPossible = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const prevenir = (code, jeton, essai) => fetch(RELAIS + '/functions/v1/clairverre-notif', {method: 'POST', keepalive: true, headers: {'content-type': 'application/json'}, body: JSON.stringify({code, jeton, essai})}).catch(() => {});
+async function abonner() {
+  const reg = await navigator.serviceWorker.ready, o = Uint8Array.from(atob(CLE_PUSH.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const abo = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: o});
+  if (E && !estSolo) { const n = await rpc('abonner', {...acces(), p_abo: abo.toJSON()}); if (E && E.code === n.code) recevoir(n); }
+}
+const notifVoulue = () => lire('notif') && pushPossible && Notification.permission === 'granted';
+const effacerNotif = () => { if (pushPossible) navigator.serviceWorker.getRegistration().then(g => g?.getNotifications()).then(l => l?.forEach(n => n.close())).catch(() => {}); };
+// Invitation à activer, et mention quand l'autre joueur ne sera pas prévenu
+const carteNotif = () => estSolo || E.advParti || E.phase === 'fin' ? '' : (E.notif ? '' : '<button class="b large" data-a="notifier" style="margin:8px 0">Me prévenir quand c\'est à moi</button>') + (E.phase !== 'attente' && !E.advNotif && (E.phase === 'pose' || E.tour !== E.moi) ? `<p class="aide">${esc(E.adv)} n'a pas activé les notifications, et verra ton coup en ouvrant le jeu.</p>` : '');
 const solo = {
   neuf: f => (format(f), {code: 'SOLO', format: f, moi: 0, phase: 'jeu', manche: Date.now(), tour: 0, premier: 0, dernier: false, gagnant: null, nom: 'Toi', adv: "La galerie", pieces: null, advPieces: null, secret: hasard(), log: [], advLog: [], coups: 0}),
   jouer(e, type, cible, pieces, rep) {
@@ -304,8 +317,8 @@ async function sonder() {
     catch (e) { if (e.message !== 'RESEAU') { toast(MSG[e.message]); ecrire('partie', null); E = null; rendre(); } else if (!horsLigne) { horsLigne = true; if (!drag) rendre(); } }
   }
 }
-setInterval(sonder, 2500); document.addEventListener('visibilitychange', () => document.hidden || sonder());
-function entrer(r) { jeton = r.jeton; estSolo = false; ecrire('partie', {code: r.etat.code, jeton}); E = null; recevoir(r.etat); }
+setInterval(sonder, 2500); document.addEventListener('visibilitychange', () => { if (!document.hidden) { sonder(); effacerNotif(); } });
+function entrer(r) { jeton = r.jeton; estSolo = false; ecrire('partie', {code: r.etat.code, jeton}); E = null; recevoir(r.etat); effacerNotif(); if (notifVoulue()) abonner().catch(() => {}); }
 
 /* ===== Plateau ===== */
 function posBalise(i) { const [x, y] = depart(i); return [x < 0 ? -36 : x >= LX ? LX * 100 + 36 : x * 100 + 50, y < 0 ? -36 : y >= LY ? LY * 100 + 36 : y * 100 + 50]; }
@@ -364,11 +377,11 @@ function accueil() {
   <button class="b ${p ? '' : 'p'} large" data-a="creer" ${occupe ? 'disabled' : ''}>Créer une partie à deux<small>${nomSalle(choixFormat())}</small></button>
   <div><label for="code">Code reçu</label><div class="rang"><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ABCDE" value="${esc(saisieCode)}"><button class="b" data-a="rejoindre" style="flex:0 0 auto;min-height:50px" ${occupe ? 'disabled' : ''}>Rejoindre</button></div></div>
   <button class="b large" data-a="guide">${lire('guide') ? 'Reprendre la partie guidée' : 'Apprendre avec une partie guidée'}</button>
-  <div class="rang"><button class="b" data-a="solo">${s && s.phase === 'jeu' ? 'Reprendre en solo' : "S'entraîner seul"}<small>${nomSalle(choixFormat())}</small></button><button class="b" data-a="regles">Règles</button></div><p class="s" style="font-size:12px">${VERSION}</p></div></div>`;
+  <div class="rang"><button class="b" data-a="solo">${s && s.phase === 'jeu' ? 'Reprendre en solo' : "S'entraîner seul"}<small>${nomSalle(choixFormat())}</small></button><button class="b" data-a="regles">Règles</button></div>${notifVoulue() ? '<button class="b large" data-a="couper">Ne plus recevoir de notifications</button>' : ''}<p class="s" style="font-size:12px">${VERSION}</p></div></div>`;
 }
-const attente = () => tete('En attente', detailSalle(E.format)) + `<div class="defile"><div class="accueil" style="padding-top:36px"><p class="s">Donne ce code à l'autre joueur :</p><div class="code">${E.code}</div><button class="b p large" data-a="partager">Envoyer l'invitation</button><p class="s">La partie démarre dès que l'autre a rejoint. Tu peux fermer l'écran, elle est gardée 14 jours.</p></div></div>`;
+const attente = () => tete('En attente', detailSalle(E.format)) + `<div class="defile"><div class="accueil" style="padding-top:36px"><p class="s">Donne ce code à l'autre joueur :</p><div class="code">${E.code}</div><button class="b p large" data-a="partager">Envoyer l'invitation</button><p class="s">La partie démarre dès que l'autre a rejoint. Tu peux fermer l'écran, elle est gardée 14 jours.</p>${carteNotif()}</div></div>`;
 function pose() {
-  if (E.pret) return tete('Sculptures cachées', `${nomSalle(E.format)}, ${esc(E.adv)} se prépare`) + plateau({pieces: E.pieces}) + `<p class="aide" style="padding-top:18px">Dès que ${esc(E.adv)} aura caché ses sculptures, la partie commence. ${E.premier === E.moi ? 'Tu joueras en premier.' : `${esc(E.adv)} jouera en premier.`}</p>`;
+  if (E.pret) return tete('Sculptures cachées', `${nomSalle(E.format)}, ${esc(E.adv)} se prépare`) + plateau({pieces: E.pieces}) + `<p class="aide" style="padding-top:18px">Dès que ${esc(E.adv)} aura caché ses sculptures, la partie commence. ${E.premier === E.moi ? 'Tu joueras en premier.' : `${esc(E.adv)} jouera en premier.`}</p><div style="padding:0 16px">${carteNotif()}</div>`;
   const bad = fautives(mien), tout = Object.keys(mien).length === ORDRE.length && !bad.size, ombre = tout ? dansLombre(mien) : new Set(), ok = tout && !ombre.size;
   return tete('Cache tes sculptures', `${nomSalle(E.format)}, contre ${esc(E.adv)}${E.advPret ? ' (déjà en place)' : ''}`) + plateau({pieces: mien, rouges: doublon || (ombre.size ? ombre : bad)}) + casier(mien) +
     `<div class="act"><button class="b" data-a="hasard">Au hasard</button><button class="b p" data-a="pret" ${ok && !occupe ? '' : 'disabled'}>C'est prêt</button></div><p class="aide">${doublon ? 'Cette salle a deux solutions possibles, donc elle serait impossible à trouver à coup sûr. Bouge une sculpture en rouge.' : E.g != null && !bad.size && !ombre.size ? 'Commence par cacher tes cinq sculptures. Glisse-les sur le plateau et touche-les pour les tourner, ou choisis « Au hasard ». Puis touche « C\'est prêt ».' : ombre.size ? `Aucun rayon n'atteint ${[...ombre].map(nomArt).join(' ni ')}. Déplace une sculpture pour laisser passer la lumière.` : bad.size ? 'Les sculptures en rouge se touchent. Seuls les coins peuvent se toucher.' : 'Glisse une sculpture pour la déplacer, touche-la pour la tourner.'}</p>`;
@@ -403,7 +416,7 @@ function jeu() {
   const lib = occupe ? 'Envoi…' : !moi ? `Au tour de ${esc(E.adv)}` : cible == null ? (outil === 's' ? 'Choisis une balise' : 'Choisis une zone') : outil === 's' ? `Envoyer en ${cible + 1}` : 'Envoyer le drone';
   if (E.dernier && moi) h += `<div class="act"><button class="b x" data-a="renoncer" ${occupe || E.advParti ? 'disabled' : ''}>Je ne sais pas</button><button class="b p" data-a="proposer" ${!occupe && !E.advParti && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>${occupe ? 'Envoi…' : 'Proposer'}</button></div>${nb === ORDRE.length ? '' : '<p class="aide">Place toutes tes sculptures pour proposer.</p>'}`;
   else h += `<div class="act"><button class="b x" data-a="outil" aria-label="Changer d'outil">⇄ ${outil === 's' ? 'Drone' : 'Rayon'}</button><button class="b p" data-a="envoyer" ${moi && !occupe && !E.advParti && cible != null ? '' : 'disabled'}>${lib}</button><button class="b x" data-a="proposer" ${moi && !occupe && !E.advParti && nb === ORDRE.length && !bad.size ? '' : 'disabled'}>Proposer</button></div>`;
-  return h + `<div class="defile">${E.complet === false && E.log.some(l => l.t === 's' && l.r.c.length === 2) ? `<p class="aide">Partie commencée avant la mise à jour : un écho à deux couleurs peut en cacher d'autres, tant que ${esc(E.adv)} n'a pas rouvert le jeu.</p>` : ''}${info ? `<p class="aide">${info}</p>` : ''}${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}<div class="pied"><button class="b" data-a="menu">Accueil</button><button class="b" data-a="regles">Règles</button></div></div>`;
+  return h + `<div class="defile">${carteNotif()}${E.complet === false && E.log.some(l => l.t === 's' && l.r.c.length === 2) ? `<p class="aide">Partie commencée avant la mise à jour : un écho à deux couleurs peut en cacher d'autres, tant que ${esc(E.adv)} n'a pas rouvert le jeu.</p>` : ''}${info ? `<p class="aide">${info}</p>` : ''}${lignes(E.log, 'Touche une balise du bord pour envoyer un rayon. Une case vide touchée se marque d\'une croix. Glisse les sculptures là où tu les imagines.')}<div class="pied"><button class="b" data-a="menu">Accueil</button><button class="b" data-a="regles">Règles</button></div></div>`;
 }
 function fin() {
   const g = E.gagnant, t = E.g != null ? 'Gagné !' : estSolo ? 'Trouvé !' : g === 2 ? 'Égalité !' : g === E.moi ? 'Gagné !' : 'Perdu…';
@@ -496,6 +509,14 @@ const ACT = {
   menu() { E = null; rendre(); }, regles, ferme: feuilleFerme,
   creer() { const n = vraiNom(); if (!n) return toast("Écris d'abord ton prénom."); if (!remplace()) faire(async () => { await quitter(); entrer(await rpc('creer', choixFormat() === 'G' ? {p_nom: n, p_format: 'G'} : {p_nom: n})); }); },
   rejoindre() { const n = vraiNom(), c = saisieCode.trim().toUpperCase(); if (!n) return toast("Écris d'abord ton prénom."); if (c.length !== 5) return toast('Le code a 5 lettres.'); if (!remplace()) faire(async () => { const avant = lire('partie'), r = await rpc('rejoindre', {p_code: c, p_nom: n}); if (avant) await quitter().catch(() => {}); entrer(r); saisieCode = ''; toast(`${r.etat.adv} t'invite dans la ${detailSalle(r.etat.format).toLowerCase()}`); }); },
+  notifier() {                                     // la demande d'autorisation doit partir directement du toucher
+    if (!pushPossible) return feuilleOuvre(`<h2>Notifications</h2><p>${/iPhone|iPad/.test(navigator.userAgent) ? "Sur iPhone, elles marchent seulement quand le jeu est ouvert depuis l'icône de l'écran d'accueil. Dans Safari, touche Partager, puis « Sur l'écran d'accueil »." : 'Ce navigateur ne les permet pas. Essaie avec Chrome.'}</p><button class="b p large" data-a="ferme">Compris</button>`);
+    Notification.requestPermission().then(ok => {
+      if (ok !== 'granted') return feuilleOuvre(`<h2>Notifications bloquées</h2><p>Pour les recevoir, autorise-les pour Clairverre dans les réglages du téléphone, puis touche encore le bouton.</p><button class="b p large" data-a="ferme">Compris</button>`);
+      const c = E.code; faire(async () => { try { await abonner(); ecrire('notif', 1); prevenir(c, jeton, true); toast('Une notification de test va arriver.'); } catch (e) { if (e.message === 'RESEAU') throw e; feuilleOuvre(`<h2>Activation impossible</h2><p>Le téléphone a refusé. Réessaie plus tard.</p><button class="b p large" data-a="ferme">Compris</button>`); } });
+    });
+  },
+  couper() { faire(async () => { const p = lire('partie'); if (p) await rpc('abonner', {p_code: p.code, p_jeton: p.jeton, p_abo: null}).catch(e => { if (e.message === 'RESEAU') throw e; }); ecrire('notif', null); const a = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (a) await a.unsubscribe(); toast('Notifications arrêtées.'); }); },
   partir() { feuilleOuvre(`<h2>Quitter la partie à deux ?</h2><p>L'autre joueur sera prévenu, et vous ne pourrez plus la reprendre.</p><button class="b p large" data-a="partirOui">Quitter la partie</button><button class="b large" data-a="ferme">Continuer à jouer</button>`); },
   partirOui() { feuilleFerme(); faire(async () => { await quitter(); E = null; toast('Partie quittée.'); }); },
   reprendre() { const p = lire('partie'); faire(async () => { try { entrer({jeton: p.jeton, etat: await rpc('etat', {p_code: p.code, p_jeton: p.jeton})}); } catch (e) { if (e.message !== 'RESEAU') ecrire('partie', null); throw e; } }); },
@@ -576,7 +597,7 @@ const inv = location.hash.slice(1).toUpperCase();
 if (/^[A-Z]{5}$/.test(inv)) { saisieCode = inv; try { history.replaceState(null, '', location.pathname); } catch {} if (lire('partie')?.code === inv) saisieCode = ''; }
 rendre();
 if (lire('partie') && !saisieCode) ACT.reprendre();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || LOCAL)) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>

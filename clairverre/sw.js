@@ -9,3 +9,13 @@ self.addEventListener('fetch', e => {
     return r;
   }).catch(() => caches.match('./')));
 });
+
+// Notification envoyée quand l'autre joueur a joué et que le jeu n'est pas à l'écran
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.t || 'Clairverre', {body: d.b || 'Ta partie a avancé.', tag: 'clairverre', renotify: true, icon: 'icone.png', lang: 'fr'}));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type: 'window', includeUncontrolled: true}).then(l => { const c = l.find(x => x.url.startsWith(self.registration.scope)); return c ? c.focus() : self.clients.openWindow('./'); }));
+});
